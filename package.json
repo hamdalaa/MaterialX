@@ -6,16 +6,25 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs && python3 -B -m unittest discover -v",
     "doctor": "python3 native/runtime.py",
     "build": "bash native/build.sh 'build/Pixel Flight Deck.app'",
     "setup": "python3 -B install-dashboard.py",
-    "tools": "node tests/catalog.mjs --write"
+    "tools": "node scripts/catalog.mjs --write",
+    "demo": "node scripts/demo.mjs",
+    "mcp:config": "node scripts/mcp-config.mjs",
+    "test:preview": "node tests/preview.mjs",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
   }
 }

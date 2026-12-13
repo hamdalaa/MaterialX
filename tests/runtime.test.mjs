@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { catalog, withClient } from './catalog.mjs';
+import { catalog, withClient } from '../scripts/catalog.mjs';
 import { tones, patterns } from '../web/themes.js';
 
 test('stdio discovery matches the documented tools', () => withClient(async client=>{

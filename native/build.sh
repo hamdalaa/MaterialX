@@ -4,9 +4,12 @@ cd "$(dirname "$0")/.."
 out="${1:-$HOME/Applications/Pixel Flight Deck.app}"
 bundle="$out/Contents"
 res="$bundle/Resources"
-if [[ -e "$bundle/Info.plist" ]] && [[ "$(defaults read "$bundle/Info.plist" CFBundleIdentifier 2>/dev/null || true)" != "local.avo.desk" && "$(defaults read "$bundle/Info.plist" CFBundleIdentifier 2>/dev/null || true)" != "local.avo.testdesk" ]]; then
-  echo "Destination already exists and is not Pixel Flight Deck." >&2
-  exit 1
+if [[ -e "$out" ]]; then
+  existing=$(plutil -extract CFBundleIdentifier raw -o - "$bundle/Info.plist" 2>/dev/null || true)
+  if [[ "$existing" != "local.avo.desk" && "$existing" != "local.avo.testdesk" ]]; then
+    echo "Destination already exists and is not Pixel Flight Deck." >&2
+    exit 1
+  fi
 fi
 mkdir -p "$bundle/MacOS" "$res/native" reports
 swiftc ${BUILD_OPTIONS:-} -target arm64-apple-macos15 -swift-version 5 ${OPTIMIZE:--O} -whole-module-optimization native/*.swift -o reports/AvoDesk

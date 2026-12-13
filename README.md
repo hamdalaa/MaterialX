@@ -8,7 +8,29 @@
 
 Control the [Avo Android emulator](https://github.com/nizwar/avo) from a native SwiftUI app, a local web dashboard, or an AI agent through the Model Context Protocol (MCP). Keep Android in a separate phone window while you work, then check the foreground app, inspect frame timing, or save a checkpoint from the same Mac.
 
-**[Quick start](#quick-start) · [One prompt for an LLM](PROMPT.md) · [92 MCP tools](docs/tools.md) · [Feature map](native/COVERAGE.md)**
+**[Try the demo](#try-the-demo) · [Quick start](#quick-start) · [One prompt for an LLM](PROMPT.md) · [92 MCP tools](docs/tools.md) · [Feature map](native/COVERAGE.md)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
+  <img src="docs/dashboard-light.png" alt="Pixel Flight Deck dashboard showing a simulated Android 17 phone, performance charts and app shortcuts">
+</picture>
+
+## Try the demo
+
+Explore the dashboard with Node.js 24+ and npm. The demo runs on your computer with sample data. It needs no Avo installation, Android image, Mac login service or device permissions.
+
+```sh
+git clone https://github.com/hamdalaa/pixel-flight-deck.git
+cd pixel-flight-deck
+npm ci --ignore-scripts
+npm run demo
+```
+
+Open the loopback URL printed in the terminal. Launch **Clock**, return **Home**, then choose **Rotation → 90°**. Save a checkpoint and find it in **Recovery**. Under **Tools**, search for `avo_status` and run it to see an example response.
+
+The demo loads the real MCP tool descriptions, then closes its discovery connection. Simulated actions run in the browser tab. The numbers in the preview are examples. Reload to reset the device or press **Ctrl+C** in the terminal to stop the server.
+
+## What you can do
 
 | What you want to do | Where to start |
 | --- | --- |
@@ -25,10 +47,9 @@ Pixel Flight Deck is a companion to Avo. Install [Avo](https://github.com/nizwar
 
 For a source build, use Xcode or its Command Line Tools with the macOS 15 SDK or newer, Python 3, Node.js 24 or newer, npm and `rsvg-convert` from librsvg. Live control also needs Android platform tools (`adb`) and **[scrcpy 3.3.4](https://github.com/Genymobile/scrcpy/releases/tag/v3.3.4)**. The video bridge uses that exact server protocol. Set `SCRCPY_SERVER_PATH` if the matching server lives outside your scrcpy prefix.
 
+Clone the project and install dependencies as shown in [Try the demo](#try-the-demo). You can skip `npm run demo` and continue in the same folder.
+
 ```sh
-git clone https://github.com/hamdalaa/pixel-flight-deck.git
-cd pixel-flight-deck
-npm ci --ignore-scripts
 npm test
 npm run doctor
 ```
@@ -50,18 +71,14 @@ Setup builds the app and installs a per-user dashboard service that starts at lo
 
 ## Connect an MCP client
 
-For a coding agent, start with the **[single setup prompt](PROMPT.md)**. For manual setup, add this entry to a trusted client's stdio configuration. Replace both paths with absolute paths from `command -v node` and `pwd` inside the checkout.
+Start with the [single setup prompt](PROMPT.md), or generate a ready-to-merge configuration from your checkout. Choose the format your client uses.
 
-```json
-{
-  "mcpServers": {
-    "pixel-flight-deck": {
-      "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/pixel-flight-deck/server.mjs"]
-    }
-  }
-}
-```
+| Client configuration | Command |
+| --- | --- |
+| JSON with `mcpServers` | `npm run --silent mcp:config` |
+| TOML with `mcp_servers` | `npm run --silent mcp:config -- toml` |
+
+Both commands verify tool discovery, then print absolute paths for the active Node executable and this checkout. They leave client settings untouched. Merge the entry into your existing configuration. Keep this output private because it contains local paths.
 
 Restart the client, list tools, then call `avo_status` with `{}`. A running Avo daemon should return the VM state and configuration. Tool discovery works even without Avo. The **[tool catalog](docs/tools.md)** lists inputs and purposes for all 92 tools. A standalone server uses its own `lab/` folder beside `server.mjs`. To share the dashboard APK library, use the [installed server path](docs/setup.md#local-files).
 
@@ -87,6 +104,13 @@ In **Edit layout**, drag each target onto the Android control, then select **Don
 
 </details>
 
+<details>
+<summary>Browse the performance tools</summary>
+
+![Demo tool library filtered to performance and graphics](docs/tool-library.png)
+
+</details>
+
 ## How it works
 
 - **SwiftUI** renders native controls and a separate phone window. A private Node bridge carries video and input through the local ADB transport.
@@ -94,6 +118,6 @@ In **Edit layout**, drag each target onto the Android control, then select **Don
 - **Recovery** tracks checkpoints by Avo storage ID. The optional watcher responds to observed display closures and failures. Restores are manual.
 - **Network** samples connection endpoints on request. It can miss short connections and does not record packet contents.
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](NOTICE.md) · [MIT license](LICENSE)
+[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](NOTICE.md) · [MIT license](LICENSE)
 
 Pixel Flight Deck is an independent project. Avo, Android system images, platform tools and scrcpy are installed separately. Google and the Avo project do not sponsor or endorse this project.

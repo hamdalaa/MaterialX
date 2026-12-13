@@ -1,6 +1,9 @@
 import {tones,patterns,motifs} from './themes.js';
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const demo=document.documentElement.hasAttribute('data-demo')
+ ? (await import('/demo.mjs')).createDemo(await (await fetch('/tools.json')).json())
+ : null;
 const icons=await (await fetch('/assets/symbols.json')).json();
 const icon=k=>`<span class="symbol" aria-hidden="true">${esc(icons[k]||'apps')}</span>`;
 const btn=(id,k,label='',cls='',title=label)=>`<button data-do="${esc(id)}" class="${cls} ${label?'':'icon'}" title="${esc(title)}" aria-label="${esc(title)}">${k?icon(k):''}${esc(label)}</button>`;
@@ -10,7 +13,7 @@ const fmt=v=>new Date(v).toLocaleString([],{month:'short',day:'numeric',hour:'nu
 const pretty=v=>typeof v==='string'?v:JSON.stringify(v,null,2);
 const content=$('#content'),intro=$('#intro'),dialog=$('dialog'),body=$('#body');
 const pages={device:['smartphone','Device'],apps:['apps','Apps'],recovery:['settings_backup_restore','Recovery'],network:['wifi','Network'],tools:['square-terminal','Tools']};
-let key=localStorage.avoKey, m,tools=[],page='',display=0,paused=false,streams=false,frameUrl,resize,wait,noticeTimer,refreshing=false,refreshId=0;
+let key=demo ? null : localStorage.avoKey, m,tools=[],page='',display=0,paused=false,streams=false,frameUrl,resize,wait,noticeTimer,refreshing=false,refreshId=0;
 const samples=[],images=new Map();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function enter(el,from){
@@ -37,6 +40,11 @@ function failure(e){
  else toast(e.message)
 }
 async function api(path,a={},file){
+ if(demo){
+  const result=await demo(path,a);
+  if(path==='call'&&['avo_tap','avo_key','avo_launch','avo_rotate'].includes(a.name))await refresh();
+  return result;
+ }
  const r=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+key,...(file?{'X-File':encodeURIComponent(file.name)}:{'Content-Type':'application/json'})},body:file||JSON.stringify(a)});
  if(r.headers.get('content-type')==='image/png')return r.blob();
  const result=await r.json();
@@ -115,14 +123,14 @@ $('#theme').onclick=()=>{const dark=!document.body.classList.contains('dark');th
 $('#prefs').innerHTML=icon('settings');
 $('#prefs').title='Dashboard settings';$('#theme').title='Switch theme';
 $('#prefs').onclick=()=>modal('Dashboard settings',`<p>Paired to this browser profile on this Mac. Background tabs stop updating the preview.</p><label>Preview mode<select id="previewMode"><option value="video">Smooth video · up to 1920 px</option><option value="compact">Compact video · up to 1280 px</option><option value="stills">Periodic screenshots</option></select></label><label>Screenshot interval<select id="rate">${[120,300,700,1500,3000].map(v=>opt(v,v+' ms')).join('')}</select></label><p>Video follows Android at up to 60 fps. The size limit applies to the longer edge. Full-resolution screenshots take over if video is unavailable.</p>${group(btn('mirror','monitor','Native mirror')+btn('forget','lock-keyhole','Unpair browser'))}<details class="credits"><summary>About Pixel Flight Deck &amp; credits</summary><p>Pixel Flight Deck is an independent dashboard for the Avo emulator. Android is a trademark of Google LLC.</p><p>The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p><p>Google Sans Flex · SIL OFL 1.1<br>Material Symbols Rounded · Apache 2.0</p></details>`);
-$('#prefs').addEventListener('click',()=>{$('#rate').value=localStorage.rate||300;$('#previewMode').value=localStorage.previewMode||'video'});
+$('#prefs').addEventListener('click',()=>{if(demo)return;$('#rate').value=localStorage.rate||300;$('#previewMode').value=localStorage.previewMode||'video'});
 document.addEventListener('change',e=>{if(e.target.id==='previewMode'){localStorage.previewMode=e.target.value;videoRetry=0;stopVideo(false);syncVideo();schedule(0)}if(e.target.id==='rate')localStorage.rate=e.target.value});
 const badge=(text,active)=>`<span class="pill ${active?'':'offline'}"><i class="dot"></i>${esc(text)}</span>`;
 function renderHeading(){
  const heading={device:m.s.androidVersion?.split(' (')[0]||'Android',apps:'Applications',network:'Network',recovery:'Recovery',tools:'Tool library'}[page];
- const detail={device:`${esc(m.name)} ${btn('copy','copy','','copy plain','Copy device ID')} · ${esc(m.s.renderer?.detail||'Avo')} · ${m.cores} vCPU · ${m.ram/1024} GB`,apps:`${m.apps.length} apps in Avo`,network:'Virtual network settings and connection history',recovery:`${m.points.length} checkpoints · Daily at 04:00 local time`,tools:`${tools.length} MCP tools · ${esc(m.name)}`}[page];
+ const detail={device:`${esc(m.name)} ${btn('copy','copy','','copy plain','Copy device ID')} · ${esc(m.s.renderer?.detail||'Avo')} · ${m.cores} vCPU · ${m.ram/1024} GB`,apps:`${m.apps.length} apps in Avo`,network:'Virtual network settings and connection history',recovery:`${m.points.length} checkpoints · Manual restore`,tools:`${tools.length} MCP tools · ${esc(m.name)}`}[page];
  const commands={device:btn('power','power','Power')+btn('save','plus','Checkpoint','primary'),apps:btn('upload','package-open','Add APK','primary'),recovery:btn('save','plus','Checkpoint','primary'),network:btn('network-clear','rotate-ccw','Clear events'),tools:btn('recent','logs','Activity')};
- intro.innerHTML=`<div class="heading"><div>${group(`<h1>${heading}</h1>`+(page==='device'?badge(m.job||m.s.state[0].toUpperCase()+m.s.state.slice(1),m.s.state==='running'&&!m.job):''))}<div class="cluster sub">${detail}</div></div>${group(commands[page])}</div>`
+ intro.innerHTML=(demo?'<button class="demoInfo" data-do="guide">Interactive demo · Sample data '+icon('help')+'</button>':'')+`<div class="heading"><div>${group(`<h1>${heading}</h1>`+(page==='device'?badge(m.job||m.s.state[0].toUpperCase()+m.s.state.slice(1),m.s.state==='running'&&!m.job):''))}<div class="cluster sub">${detail}</div></div>${group(commands[page])}</div>`
 }
 function currentPattern(){
  return patterns.includes(localStorage.avoPattern)?localStorage.avoPattern:'Bloom';
@@ -138,7 +146,7 @@ function stopVideo(clear=true){
  if(clear)$('#motion')?.classList.remove('streaming');
 }
 function syncVideo(){
- if(page!=='device'||document.hidden||paused||!m?.views.some(d=>d.display===display)||localStorage.previewMode==='stills'){
+ if(demo||page!=='device'||document.hidden||paused||!m?.views.some(d=>d.display===display)||localStorage.previewMode==='stills'){
   stopVideo(false);return
  }
  if(session?.display===display||!window.VideoDecoder||Date.now()<videoRetry)return;
@@ -367,9 +375,9 @@ async function frame(){
   const old=frameUrl;frameUrl=URL.createObjectURL(blob);const img=$('#screen');img.src=frameUrl;await img.decode();if(old)URL.revokeObjectURL(old);
   if(id!==refreshId||page!=='device')return;
   if(session||paused)return;
-  $('#motion').classList.remove('streaming');size();$('#live').textContent=`Screenshots · ${img.naturalWidth} × ${img.naturalHeight}`;
+  $('#motion').classList.remove('streaming');size();$('#live').textContent=demo?'Demo display':`Screenshots · ${img.naturalWidth} × ${img.naturalHeight}`;
  }catch{if($('#live')&&!$('#motion.streaming'))$('#live').textContent='Reconnecting…'}
- finally{streams=false;schedule(performance.now()-lastInput<800?75:Number(localStorage.rate)||300)}
+ finally{streams=false;if(!demo)schedule(performance.now()-lastInput<800?75:Number(localStorage.rate)||300)}
 }
 function appRows(list,extra=false){
  return list.map(([p,n,v])=>`<div class="row deviceRow"><div class="item"><div class="avatar" data-pkg="${esc(p)}">${icon('boxes')}</div><div><h3>${esc(n)}</h3><small>${esc(extra?p:'v'+v)}</small></div></div>${group((extra?btn('inspect:'+p,'ellipsis','','plain','App details'):'')+btn('launch:'+p,'',m.views.some(v=>v.package===p)?'Show':'Open'))}</div>`).join('')||'<div class="blank">No apps here yet</div>'
@@ -411,7 +419,7 @@ function editApps(){
 const searchButton=$('#find');
 searchButton.innerHTML=icon('search')+'<span>Search</span><kbd>⌘ K</kbd>';
 function launcher(){
- if(!m||!key)return;
+ if(!m||(!demo&&!key))return;
  modal('Quick search',`<label class="finder">${icon('search')}<input type="search" id="findQuery" autocomplete="off" role="combobox" aria-label="Search apps, actions and tools" aria-autocomplete="list" aria-expanded="true" aria-controls="matches" placeholder="Find an app or tool"></label><div id="matches" role="listbox"></div><small class="hints">↑ ↓ Navigate &nbsp; · &nbsp; Enter Select &nbsp; · &nbsp; Esc Close</small>`);
  const input=$('#findQuery'),results=$('#matches');
  const entries=[
@@ -456,7 +464,7 @@ function launcher(){
 }
 searchButton.onclick=launcher;
 document.addEventListener('keydown',e=>{
- if(!key||!m||dialog.open||e.isComposing||e.repeat)return;
+ if((!demo&&!key)||!m||dialog.open||e.isComposing||e.repeat)return;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();launcher();return}
  if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable]'))return;
  if(e.key==='/'){e.preventDefault();launcher()}
@@ -615,7 +623,7 @@ function navigate(){
  stopVideo();resize?.disconnect();refreshId++;if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=null;clearTimeout(wait);clearTimeout(netTimer);
  $('nav').innerHTML=Object.entries(pages).map(([p,[ic,title]])=>`<a href="#${p}" ${p===page?'aria-current="page"':''} class="${p===page?'active':''}">${icon(ic)}${title}</a>`).join('');
  alignTab();dialog.close();renderHeading();
- document.title=pages[page][1]+' · Pixel Flight Deck';
+ document.title=(demo?'Demo · ':'')+pages[page][1]+' · Pixel Flight Deck';
  Promise.resolve(({device,apps,tools:library,network,recovery})[page]()).catch(failure);
  if(page==='device'){schedule(0);syncVideo()}
 }
@@ -632,7 +640,7 @@ async function refresh(){
    if(page==='device'){updateDevice();syncVideo()}
    if(!dialog.open&&((page==='recovery'&&old.points.length!==m.points.length)||(page==='apps'&&JSON.stringify(old.apps)!==JSON.stringify(m.apps))))navigate()
   }
- }catch(e){if($('#live'))$('#live').textContent='Service unavailable';if(!m)throw e;if(!localStorage.avoKey)location.reload()}
+ }catch(e){if($('#live'))$('#live').textContent='Service unavailable';if(!m)throw e;if(!demo&&!localStorage.avoKey)location.reload()}
  finally{refreshing=false}
 }
 function confirmAction(title,text,label,fn){
@@ -647,9 +655,17 @@ function confirmAction(title,text,label,fn){
  }
 }
 const manage=(command,extras={})=>api('command',{command,confirm:command,...extras});
+function showDemoGuide(){
+ modal('Try Pixel Flight Deck',`<p>This preview uses sample data. No device is connected.</p>
+ <p>Open Clock, Gallery or Notes, use Home to return, or try Rotation. Save a sample checkpoint and find it under Recovery.</p>
+ <p>Search all ${tools.length} tool forms. Try Status to see a simulated result. Reload to reset the device. Appearance choices stay in this browser.</p>${group(btn('tool:status','play','Try status','primary')+btn('reloadDemo','refresh-cw','Reset demo'))}`);
+}
 async function act(action){
  const [id,arg]=action.split(':');
+ if(demo&&['power','restore','upload','root','mirror','forget','capture','type','sound','network-on'].includes(id))return showDemoGuide();
  switch(id){
+ case 'guide':showDemoGuide();break;
+ case 'reloadDemo':location.reload();break;
  case 'editApps':editApps();break;
  case 'copy':await navigator.clipboard.writeText(m.id);toast('Device ID copied');break;
  case 'forget':confirmAction('Unpair this browser?', 'To reconnect, open Dashboard.command from your Mac. Your Android apps and checkpoints will stay intact.', 'Unpair',async()=>{localStorage.removeItem('avoKey');location.reload()});break;
@@ -717,8 +733,14 @@ document.addEventListener('click',async e=>{
 });
 window.onhashchange=navigate;
 window.addEventListener('pagehide',()=>stopVideo());
-document.addEventListener('visibilitychange',()=>{syncVideo();if(!document.hidden&&key&&tools.length){refresh().catch(failure);schedule(0)}});
+document.addEventListener('visibilitychange',()=>{syncVideo();if(!document.hidden&&(demo||key)&&tools.length){refresh().catch(failure);schedule(0)}});
 async function init(){
+ if(demo){
+  tools=await api('tools');
+  $('#prefs').onclick=showDemoGuide;
+  await refresh();
+  return;
+ }
  if(location.hash.startsWith('#pair=')){
   const code=location.hash.slice(6);history.replaceState(null,'','/');
   key=(await api('pair',{code})).key;localStorage.avoKey=key;
@@ -727,4 +749,4 @@ async function init(){
  tools=await api('tools');await refresh();
  setInterval(()=>refresh().catch(failure),3500)
 }
-init().catch(e=>{key=null;content.innerHTML=`<div class="card paired"><h2>Connect this browser</h2><p>${esc(e.message)}. On your Mac, open <b>Applications → Avo Controls → Dashboard.command</b> in your home folder to pair Helium.</p>${btn('reload','refresh-cw','Try again')}</div>`;content.querySelector('button').onclick=()=>location.reload()})
+init().catch(e=>{key=null;content.innerHTML=`<div class="card paired"><h2>Connect this browser</h2><p>${esc(e.message)}. On your Mac, open <b>Applications → Avo Controls → Dashboard.command</b> in your home folder to pair your browser.</p>${btn('reload','refresh-cw','Try again')}</div>`;content.querySelector('button').onclick=()=>location.reload()})

@@ -14,6 +14,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm run check:docs
       - run: npm audit --audit-level=high
   native:
     runs-on: macos-latest
@@ -27,3 +28,8 @@ jobs:
         run: |
           plutil -lint native/Info.plist
           swiftc -typecheck -DVERIFY -target arm64-apple-macos15 -swift-version 5 native/*.swift
+      - name: Build and verify the macOS app
+        run: |
+          brew install librsvg
+          npm run build
+          codesign --verify --strict "build/Pixel Flight Deck.app"
