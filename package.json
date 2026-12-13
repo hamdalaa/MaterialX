@@ -1,8 +1,8 @@
 {
-  "name": "pixel-flight-deck",
-  "version": "1.0.0",
+  "name": "pixjet",
+  "version": "1.0.1",
   "description": "Control Android from a native SwiftUI app, a local web dashboard and an MCP server on Apple silicon",
-  "repository": "github:hamdalaa/pixel-flight-deck",
+  "repository": "github:hamdalaa/pixjet",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs && python3 -B -m unittest discover -v",
     "doctor": "python3 native/runtime.py",
-    "build": "bash native/build.sh 'build/Pixel Flight Deck.app'",
+    "build": "bash native/build.sh 'build/PixJet.app'",
     "setup": "python3 -B install-dashboard.py",
     "tools": "node scripts/catalog.mjs --write",
     "mcp:config": "node scripts/mcp-config.mjs",

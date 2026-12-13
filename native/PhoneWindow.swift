@@ -16,7 +16,7 @@ import SwiftUI
         let w=NSWindow(contentRect:NSRect(x:0,y:0,width:390,height:780),
                        styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
         window=w
-        w.title="Pixel Flight Deck — Phone";w.isReleasedWhenClosed=false;w.delegate=self
+        w.title="PixJet — Phone";w.isReleasedWhenClosed=false;w.delegate=self
         w.contentMinSize=NSSize(width:290,height:245)
         w.titlebarAppearsTransparent=true
         w.contentView=NSHostingView(rootView:PhoneScene(phone:model.phone,game:model.phone.game).environmentObject(model))
@@ -42,7 +42,7 @@ import SwiftUI
         guard let model else{return}
         model.page = .device
         window?.close()
-        if let main=NSApp.windows.first(where:{$0.title=="Pixel Flight Deck"}){
+        if let main=NSApp.windows.first(where:{$0.title=="PixJet"}){
             main.deminiaturize(nil);main.makeKeyAndOrderFront(nil)
         }else{model.reopenDashboard?()}
     }

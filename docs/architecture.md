@@ -1,4 +1,4 @@
-# How Pixel Flight Deck controls Android
+# How PixJet controls Android
 
 The app and dashboard control the same local Android guest.
 

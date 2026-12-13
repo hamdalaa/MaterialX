@@ -104,7 +104,7 @@ struct AvoPreferences:View {
       ["fingerprints","Fingerprints","touchid","sensor touch"],
       ["developer","Developer","terminal","adb root debug port"],
       ["about","About","info.circle","version updates"],
-      ["desk","Pixel Flight Deck","paintpalette","theme palette color video wallpaper game controls"]
+      ["desk","PixJet","paintpalette","theme palette color video wallpaper game controls"]
     ]
     var c:Palette{m.colors}
     var body:some View {
@@ -200,7 +200,7 @@ struct AvoPreferences:View {
                     }
                 Toggle("Ask before quitting games",isOn:$ask)
                 Toggle("Include Android sound in app recordings",isOn:$sound)
-                Button("Customize Pixel Flight Deck"){section="desk"}.pill()
+                Button("Customize PixJet"){section="desk"}.pill()
             }.panel()
             VStack(alignment:.leading,spacing:13){
                 Text("Shortcuts and notifications").font(.headline)
@@ -241,7 +241,7 @@ struct AvoPreferences:View {
         VStack(alignment:.leading,spacing:15){
             flag("ADB support","adbEnabled")
             HStack{Text("Local ADB port");Spacer();Text(s.value("adbPort")).textSelection(.enabled);if s.value("adbPort") != "5867"{Button("Restore 5867"){s.set("adbPort","5867")}.pill()}}
-            Text("Pixel Flight Deck uses 127.0.0.1:5867. Turning off ADB disconnects video, input and Android tools. You can turn it back on here.").foregroundStyle(c.sub)
+            Text("PixJet uses 127.0.0.1:5867. Turning off ADB disconnects video, input and Android tools. You can turn it back on here.").foregroundStyle(c.sub)
             Divider()
             Label(m.root ? "Magisk is on":"Magisk is off",systemImage:"checkmark.shield")
             Button(m.root ? "Turn root off…":"Turn root on…"){

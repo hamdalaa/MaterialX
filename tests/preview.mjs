@@ -12,7 +12,7 @@ import { captureGallery } from './gallery.mjs';
 await connect();
 const [view]=await displays();
 assert(view?.display===0 && /launcher/i.test(view.package),'Show a clean Android home screen first.');
-const home=await mkdtemp(join(tmpdir(),'flight-gallery-'));
+const home=await mkdtemp(join(tmpdir(),'pixjet-gallery-'));
 let child,browser;
 try {
   await mkdir(join(home,'Applications'));

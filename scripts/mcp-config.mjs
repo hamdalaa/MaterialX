@@ -3,9 +3,9 @@ import { withClient } from './catalog.mjs';
 
 export function config(format,command=process.execPath,server=fileURLToPath(new URL('../server.mjs',import.meta.url))){
   const entry={command,args:[server]};
-  if(format==='json')return JSON.stringify({mcpServers:{'pixel-flight-deck':entry}},null,2);
+  if(format==='json')return JSON.stringify({mcpServers:{'pixjet':entry}},null,2);
   if(format==='toml')return [
-    '[mcp_servers.pixel-flight-deck]',
+    '[mcp_servers.pixjet]',
     'command = '+JSON.stringify(command),
     'args = '+JSON.stringify(entry.args)
   ].join('\n');

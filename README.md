@@ -1,8 +1,8 @@
-![Pixel Flight Deck — Android control for Apple silicon](docs/banner.svg)
+![PixJet — Android control for Apple silicon](docs/banner.svg)
 
-# Pixel Flight Deck
+# PixJet
 
-[![CI](https://github.com/hamdalaa/pixel-flight-deck/actions/workflows/ci.yml/badge.svg)](https://github.com/hamdalaa/pixel-flight-deck/actions/workflows/ci.yml)
+[![CI](https://github.com/hamdalaa/pixjet/actions/workflows/ci.yml/badge.svg)](https://github.com/hamdalaa/pixjet/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-9ae6c4)](LICENSE)
 ![Platform](https://img.shields.io/badge/macOS-15%2B%20%C2%B7%20Apple%20silicon-beb4ff)
 
@@ -12,7 +12,7 @@ Control Android on Apple silicon from a native SwiftUI app, a local web dashboar
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
-  <img src="docs/dashboard-light.png" alt="Pixel Flight Deck dashboard showing a live Android 17 phone, performance charts and device details">
+  <img src="docs/dashboard-light.png" alt="PixJet dashboard showing a live Android 17 phone, performance charts and device details">
 </picture>
 
 ## What you can do
@@ -28,13 +28,13 @@ Control Android on Apple silicon from a native SwiftUI app, a local web dashboar
 
 ## Quick start
 
-Use an Apple silicon Mac running macOS 15 or later. Install the [required emulator and tools](docs/setup.md#prerequisites), finish Android setup, and enable local ADB on port **5867**. Pixel Flight Deck controls one local Android guest.
+Use an Apple silicon Mac running macOS 15 or later. Install the [required emulator and tools](docs/setup.md#prerequisites), finish Android setup, and enable local ADB on port **5867**. PixJet controls one local Android guest.
 
 For a source build, use Xcode or its Command Line Tools with the macOS 15 SDK or newer, Python 3, Node.js 24 or newer, npm and `rsvg-convert` from librsvg. Live control also needs Android platform tools (`adb`) and **[scrcpy 3.3.4](https://github.com/Genymobile/scrcpy/releases/tag/v3.3.4)**. The video bridge uses that exact server protocol. Set `SCRCPY_SERVER_PATH` if the matching server lives outside your scrcpy prefix.
 
 ```sh
-git clone https://github.com/hamdalaa/pixel-flight-deck.git
-cd pixel-flight-deck
+git clone https://github.com/hamdalaa/pixjet.git
+cd pixjet
 npm ci --ignore-scripts
 npm test
 npm run doctor
@@ -46,14 +46,14 @@ The tests use isolated data. The doctor checks the host and required executables
 
 ```sh
 npm run setup
-open "$HOME/Applications/Pixel Flight Deck.app"
+open "$HOME/Applications/PixJet.app"
 ```
 
-Setup builds the app and installs a per-user dashboard service that starts at login. It also installs recovery shortcuts. The optional checkpoint watcher stays off on a fresh install. To update an existing setup, quit Pixel Flight Deck, update the checkout, repeat the checks, then run `npm run setup -- --replace`.
+Setup builds the app and installs a per-user dashboard service that starts at login. It also installs recovery shortcuts. The optional checkpoint watcher stays off on a fresh install. To update an existing setup, quit PixJet, update the checkout, repeat the checks, then run `npm run setup -- --replace`.
 
 **First check** — With Android running, open **Device**. Check that the display responds to a tap and that **Tools** lists **Status**. If the phone is blank, verify the emulator installation, ADB port and scrcpy version. See [setup and troubleshooting](docs/setup.md) for APK prerequisites, service controls and removal.
 
-**Web dashboard** — Open `~/Applications/Pixel Flight Deck Controls/Dashboard.command` to pair your browser with `http://127.0.0.1:8498`. The shortcut supplies a one-time code that expires after 60 seconds. Keep the pairing URL private. The service runs in your macOS login session.
+**Web dashboard** — Open `~/Applications/PixJet Controls/Dashboard.command` to pair your browser with `http://127.0.0.1:8498`. The shortcut supplies a one-time code that expires after 60 seconds. Keep the pairing URL private. The service runs in your macOS login session.
 
 ## Connect an MCP client
 
@@ -102,7 +102,7 @@ Captured from a running Android 17 device. In **Dashboard settings → Device si
 <details>
 <summary>Native macOS appearance picker</summary>
 
-<img src="docs/appearance.png" width="520" alt="Twelve color palettes and eight wallpaper patterns in Pixel Flight Deck, with Iris and Bloom selected">
+<img src="docs/appearance.png" width="520" alt="Twelve color palettes and eight wallpaper patterns in PixJet, with Iris and Bloom selected">
 
 </details>
 
@@ -122,4 +122,4 @@ Captured from a running Android 17 device. In **Dashboard settings → Device si
 
 [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](NOTICE.md) · [MIT license](LICENSE)
 
-Pixel Flight Deck is an independent project. The emulator, Android system images, platform tools and scrcpy are installed separately.
+PixJet is an independent project. The emulator, Android system images, platform tools and scrcpy are installed separately.

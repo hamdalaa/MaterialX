@@ -281,7 +281,7 @@ struct RecoveryPage: View {
                 }
             }
         } message: { point in
-            Text("Roll back Android apps and data to \(point.title) (\(point.detail))? Pixel Flight Deck will save the current disk before restoring.")
+            Text("Roll back Android apps and data to \(point.title) (\(point.detail))? PixJet will save the current disk before restoring.")
         }
     }
 }

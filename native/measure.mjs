@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 await connect();
 assert.equal((await displays()).find(d=>d.display===0)?.package,'com.android.launcher3');
 assert(!(await shell('dumpsys window |grep mCurrentFocus')).includes('NotificationShade'));
-const p=spawn('reports/Verify.app/Contents/MacOS/PixelFlightDeck',[],{env:{...process.env,AVO_METRICS:'1'},stdio:['ignore','pipe','inherit']});
+const p=spawn('reports/Verify.app/Contents/MacOS/PixJet',[],{env:{...process.env,AVO_METRICS:'1'},stdio:['ignore','pipe','inherit']});
 const exit=once(p,'exit');
 let started=false;
 p.stdout.on('data',b=>{

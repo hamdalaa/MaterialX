@@ -11,12 +11,18 @@ Start with the [quick start](../README.md#quick-start). The app, service and emu
 
 Run `npm run doctor` to check the core tools. It does not start a VM, check for an Android boot or test the optional SDK.
 
+## Updating from 1.0.0
+
+Quit the previous app, keep the existing checkout in place and run `npm run setup -- --replace` after the checks in the quick start. Open `~/Applications/PixJet.app`. The bundle identifier, pairing key, Android data and service paths stay the same. Existing MCP client entries still work. Keep your current entry or replace it with the new one to prevent duplicate tools.
+
+After checking PixJet, you can archive the previous app bundle and shortcuts. Use **PixJet Controls** for new shortcuts.
+
 ## Local files
 
 | Path under your home directory | Purpose |
 | --- | --- |
-| `Applications/Pixel Flight Deck.app` | Locally compiled and ad hoc signed macOS application |
-| `Applications/Pixel Flight Deck Controls/` | Pairing, status, identity, fast start and restart shortcuts |
+| `Applications/PixJet.app` | Locally compiled and ad hoc signed macOS application |
+| `Applications/PixJet Controls/` | Pairing, status, identity, fast start and restart shortcuts |
 | `Library/LaunchAgents/local.avo.dashboard.plist` | Login service for the web dashboard and native management API |
 | `Library/Application Support/Avo Control/dashboard/server.mjs` | Installed MCP entry point with its own dependencies and adjacent APK library |
 | `Library/Application Support/Avo Control/runtime/` | Local copies of adb and scrcpy-server, plus a link to Node |
@@ -47,7 +53,7 @@ The recovery script retains up to seven daily, five close and three failure chec
 To stop both login jobs and prevent automatic relaunch, run this as the user who installed them. The commands move their plists into a new backup directory and leave emulator data untouched.
 
 ```sh
-backup=$(mktemp -d "$HOME/flight-deck-backup.XXXXXX")
+backup=$(mktemp -d "$HOME/pixjet-backup.XXXXXX")
 for name in local.avo.recovery local.avo.dashboard; do
   file="$HOME/Library/LaunchAgents/$name.plist"
   if [ -f "$file" ]; then
@@ -57,4 +63,4 @@ for name in local.avo.recovery local.avo.dashboard; do
 done
 ```
 
-To start the dashboard again, return its plist to LaunchAgents and open Dashboard.command. To remove Pixel Flight Deck, quit the app and remove its MCP entry from your client. Review the local files table before moving any remaining files to the Trash. The support folder can contain APKs and checkpoint history shared with older Avo Control installs. Keep the separate Avo app and emulator data.
+To start the dashboard again, return its plist to LaunchAgents and open Dashboard.command. To remove PixJet, quit the app and remove its MCP entry from your client. Review the local files table before moving any remaining files to the Trash. The support folder can contain APKs and checkpoint history shared with older Avo Control installs. Keep the separate Avo app and emulator data.

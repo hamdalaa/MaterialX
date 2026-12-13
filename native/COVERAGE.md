@@ -1,8 +1,8 @@
-# Pixel Flight Deck feature map
+# PixJet feature map
 
 The native client and dashboard share a local Android guest. The app uses the local service for management, the engine CLI for VM preferences and a private stream for video and input.
 
-| Where | Available inside Pixel Flight Deck | Opens the engine’s own interface |
+| Where | Available inside PixJet | Opens the engine’s own interface |
 |---|---|---|
 | Device | Dockable phone window, pinning, keyboard and controller touch layouts, live display selection, tap, drag, wheel, keys, typing, rotation, focus, pause, screenshot, media controls, power, root, Wi-Fi, checkpoints, pinned launchers | Separate native app windows, optional external mirror |
 | Apps | Install packages, stage APKs, verify signatures, inspect, uninstall, recreate shortcuts, inspect usage, launch and switch displays | Per-app permissions, game controls, window features |
@@ -20,9 +20,9 @@ The native client and dashboard share a local Android guest. The app uses the lo
 | Privacy & Security | Installed device profiles and hardware emulation | Mac permission management |
 | Fingerprints | Test finger creation, renaming, removal and sensor touch | Enrollment inside Android |
 | Developer | ADB switch, port status, base VM root and Magisk controls | The engine’s own advanced developer UI |
-| About | Pixel Flight Deck version, Android release and tool count | Engine updater and problem reporting |
-| Pixel Flight Deck | Twelve three-color palettes, eight wallpaper patterns, dark mode, phone window on launch and compact streaming | — |
+| About | PixJet version, Android release and tool count | Engine updater and problem reporting |
+| PixJet | Twelve three-color palettes, eight wallpaper patterns, dark mode, phone window on launch and compact streaming | — |
 
 Use **Game controls** on the Device page or in the separate phone window for native touch mapping. See the [keyboard and controller guide](../README.md#keyboard-and-controller).
 
-From **Apps → Mac windows**, open an app in its Android window for key mapping, gamepad support, screen translation, screen recording with audio, shake, location, picture in picture or phone style. Pixel Flight Deck shows the shortcuts for these controls. They run in the engine’s window host.
+From **Apps → Mac windows**, open an app in its Android window for key mapping, gamepad support, screen translation, screen recording with audio, shake, location, picture in picture or phone style. PixJet shows the shortcuts for these controls. They run in the engine’s window host.

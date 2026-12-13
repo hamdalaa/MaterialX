@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {displays,start,ctl,config,connect,rootStatus,shell,screenshot,state} from './device.mjs';
 import {recorder} from './network.mjs';
 import {extend} from './tools.mjs';
-const server=new McpServer({name:'pixel-flight-deck',version:'1.0.0'});
+const server=new McpServer({name:'pixjet',version:'1.0.1'});
 const network=recorder();
 let chain=Promise.resolve();
 function register(name,description,inputSchema,fn,needsGuest=true,readOnlyHint=false){
