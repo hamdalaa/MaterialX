@@ -48,8 +48,11 @@ struct SystemOverview:View{
     func card(_ row:[String])->some View{
         let pkg=row[0],meta=apps.first{$0["package"] as? String==pkg}
         let data=usage.first{$0["package"] as? String==pkg}?["days"] as? [ObjectMap] ?? []
-        let week=days.map{day in data.first{$0["date"] as? String==day} ?? [:]}
-        let seconds=week.map{$0["foregroundSeconds"] as? Double ?? 0}
+        let dates=days
+        let week=dates.map{day in data.first{$0["date"] as? String==day} ?? [:]}
+        let seconds: [Double] = week.map { $0["foregroundSeconds"] as? Double ?? 0 }
+        let peak = max(1.0, seconds.max() ?? 0)
+        let heights = seconds.map { CGFloat(max(3.0, 42.0 * $0 / peak)) }
         let total=Int(seconds.reduce(0,+))
         let count=week.reduce(0){$0+($1["sessions"] as? Int ?? 0)}
         let frames=week.reduce(0){$0+($1["frames"] as? Int ?? 0)}
@@ -67,9 +70,11 @@ struct SystemOverview:View{
             }
             HStack(spacing:12){
                 HStack(alignment:.bottom,spacing:4){
-                    ForEach(0..<7,id:\.self){i in
-                        Capsule().fill(c.accent).frame(width:10,height:max(3,42*seconds[i]/max(1,seconds.max() ?? 0)))
-                            .help(days[i]+" · "+String(Int(seconds[i]))+" seconds")
+                    ForEach(dates.indices, id: \.self) { i in
+                        Capsule()
+                            .fill(c.accent)
+                            .frame(width: 10, height: heights[i])
+                            .help("\(dates[i]) · \(Int(seconds[i])) seconds")
                     }
                 }.frame(height:42,alignment:.bottom)
                 Spacer()
