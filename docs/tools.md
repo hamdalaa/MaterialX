@@ -1,4 +1,4 @@
-# PixJet MCP tools
+# MaterialX MCP tools
 
 The local server exposes 92 tools. A question mark marks an optional argument. Read the live schema for allowed values and ranges.
 

@@ -16,7 +16,7 @@ extension Dashboard{
     func window(_ pkg:String){
         run { [self] in
             if AvoCLI.shim(pkg)==nil{_=try await AvoCLI.run(["shortcuts",pkg])}
-            guard let url=AvoCLI.shim(pkg) else{throw LocalError("PixJet could not find this app’s Mac window.")}
+            guard let url=AvoCLI.shim(pkg) else{throw LocalError("MaterialX could not find this app’s Mac window.")}
             _=try await NSWorkspace.shared.openApplication(at:url,configuration:.init())
             toast("Opened in a separate window")
         }

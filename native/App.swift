@@ -1,7 +1,7 @@
 import SwiftUI
 import CoreText
 
-@main struct PixJet:App {
+@main struct MaterialX:App {
     @Environment(\.openWindow) var openWindow
     @StateObject var model=Dashboard()
     init(){
@@ -11,7 +11,7 @@ import CoreText
         }
     }
     var body:some Scene{
-        Window("PixJet",id:"dashboard"){
+        Window("MaterialX",id:"dashboard"){
             DashboardView(phone:model.phone)
                 .environmentObject(model).font(.google(14)).tint(model.colors.accent)
                 .preferredColorScheme(model.dark ? .dark:.light)
@@ -32,10 +32,10 @@ import CoreText
                 .onDisappear{model.visible=false}
                 .onAppear{model.visible=true;model.reopenDashboard={openWindow(id:"dashboard")}}
                 .onReceive(NotificationCenter.default.publisher(for:NSWindow.didMiniaturizeNotification)){note in
-                    if (note.object as? NSWindow)?.title=="PixJet"{model.visible=false}
+                    if (note.object as? NSWindow)?.title=="MaterialX"{model.visible=false}
                 }
                 .onReceive(NotificationCenter.default.publisher(for:NSWindow.didDeminiaturizeNotification)){note in
-                    if (note.object as? NSWindow)?.title=="PixJet"{model.visible=true}
+                    if (note.object as? NSWindow)?.title=="MaterialX"{model.visible=true}
                 }
                 .onReceive(NotificationCenter.default.publisher(for:NSApplication.didHideNotification)){_ in model.visible=false}
                 .onReceive(NotificationCenter.default.publisher(for:NSApplication.didUnhideNotification)){_ in model.visible=true}
@@ -50,7 +50,7 @@ import CoreText
                 Divider()
                 Button("Separate mirror"){model.run{try await model.command("mirror")}}
                 Button("Toggle always on top"){
-                    guard let w=NSApp.windows.first(where:{$0.title=="PixJet"}) else{return}
+                    guard let w=NSApp.windows.first(where:{$0.title=="MaterialX"}) else{return}
                     w.level = w.level == .floating ? .normal:.floating
                 }
                 Button("System status…"){model.tool("@status")}
@@ -171,13 +171,13 @@ struct DashboardView:View {
             Button("Cancel",role:.cancel){}
             Button("Continue"){m.run(request.work)}
         }message:{Text($0.message)}
-        .alert("PixJet",isPresented:Binding(get:{!m.error.isEmpty},set:{if !$0{m.error=""}})){Button("OK"){m.error=""}}message:{Text(m.error)}
+        .alert("MaterialX",isPresented:Binding(get:{!m.error.isEmpty},set:{if !$0{m.error=""}})){Button("OK"){m.error=""}}message:{Text(m.error)}
     }
     func bar(_ width:CGFloat)->some View{
         HStack(spacing:10){
             HStack(spacing:9){
                 Artwork.image("robot").resizable().scaledToFit().frame(width:width>1000 ? 38:30)
-                Text("PixJet").font(.google(width>1100 ? 25:width>850 ? 21:17,.semibold))
+                Text("MaterialX").font(.google(width>1100 ? 25:width>850 ? 21:17,.semibold))
                     .tracking(-0.7).lineLimit(1).minimumScaleFactor(0.86).layoutPriority(1)
             }
             Spacer()

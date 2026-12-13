@@ -20,7 +20,7 @@ test('stdio discovery matches the documented tools', () => withClient(async clie
 }));
 
 test('dashboard pairing, access control and preference validation', {timeout:20000}, async t=>{
-  const home=await mkdtemp(join(tmpdir(),'pixjet-'));
+  const home=await mkdtemp(join(tmpdir(),'materialx-'));
   const support=join(home,'Library/Application Support/Avo Control');
   const child=fork('dashboard.mjs',[],{env:{...process.env,HOME:home}});
   t.after(async ()=>{
@@ -36,9 +36,9 @@ test('dashboard pairing, access control and preference validation', {timeout:200
   const post=(path,body={},headers={})=>fetch(origin+path,{
     method:'POST',body:JSON.stringify(body),headers:{origin,'content-type':'application/json',...headers}});
   const html=await (await fetch(origin)).text();
-  assert.match(html,/<title>PixJet · Android dashboard<\/title>/);
-  assert.match(html,/<span>PixJet<\/span>/);
-  assert.match(html,/Connecting to PixJet/);
+  assert.match(html,/<title>MaterialX · Android dashboard<\/title>/);
+  assert.match(html,/<span>MaterialX<\/span>/);
+  assert.match(html,/Connecting to MaterialX/);
   assert.equal((await fetch(origin+'/server.mjs')).status,404);
   assert.equal((await post('/tools')).status,401);
   assert.equal((await post('/tools',{}, {origin:'https://example.org'})).status,403);

@@ -6,18 +6,18 @@ state=home/'Library/Application Support/Avo Control'
 import argparse
 from native.runtime import check, stage
 
-parser = argparse.ArgumentParser(description="Install PixJet and its login service")
+parser = argparse.ArgumentParser(description="Install MaterialX and its login service")
 parser.add_argument('--replace', action='store_true', help='Update an existing installation')
 args = parser.parse_args()
 node,adb,server=check()
 label='local.avo.dashboard'
 domain=f'gui/{os.getuid()}'
 target=home/'Library/LaunchAgents'/(label+'.plist')
-app=home/'Applications/PixJet.app'
+app=home/'Applications/MaterialX.app'
 deployment=state/'dashboard'
-controls=home/'Applications/PixJet Controls'
+controls=home/'Applications/MaterialX Controls'
 if not args.replace and any(p.exists() for p in (target,app,deployment,controls,state/'runtime',state/'recovery.py')):
-    sys.exit('Existing installation found. Quit PixJet and run npm run setup -- --replace to update.')
+    sys.exit('Existing installation found. Quit MaterialX and run npm run setup -- --replace to update.')
 subprocess.run(['bash','native/build.sh',str(app)],cwd=root,check=True)
 state.mkdir(mode=0o700,parents=True,exist_ok=True)
 target.parent.mkdir(parents=True,exist_ok=True)
@@ -40,7 +40,7 @@ pl=dict(Label=label,ProgramArguments=[str(node),str(root/'dashboard.mjs')],Worki
             **{k:os.environ[k] for k in ('JAVA_HOME','ANDROID_HOME') if k in os.environ}})
 with target.open('wb') as f:plistlib.dump(pl,f)
 target.chmod(0o600)
-controls=home/'Applications/PixJet Controls'
+controls=home/'Applications/MaterialX Controls'
 controls.mkdir(parents=True,exist_ok=True)
 launcher=controls/'Dashboard.command'
 launcher.write_text('''#!/bin/zsh
@@ -59,7 +59,7 @@ for n in {1..30}; do
  fi
  sleep 0.5
 done
-echo 'PixJet is unavailable. Check the dashboard log.' >&2
+echo 'MaterialX is unavailable. Check the dashboard log.' >&2
 exit 1
 ''')
 launcher.chmod(0o700)

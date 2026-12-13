@@ -23,7 +23,7 @@ export function catalog(tools) {
     return '| `'+tool.name+'` | '+(fields.join(', ') || '—')+' | '+tool.description.replaceAll('|','\\|')+' |';
   });
   return [
-    '# PixJet MCP tools', '',
+    '# MaterialX MCP tools', '',
     'The local server exposes '+tools.length+' tools. A question mark marks an optional argument. Read the live schema for allowed values and ranges.', '',
     'Regenerate this file with `npm run tools` after changing the server.', '',
     '| Tool | Inputs | Purpose |','| --- | --- | --- |', ...rows, ''

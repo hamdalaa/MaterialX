@@ -1,4 +1,4 @@
-# Contributing to PixJet
+# Contributing to MaterialX
 
 For a bug, include the smallest reproducible steps and the affected interface. Redact device names, pairing codes and private paths. Use the [security policy](SECURITY.md) for sensitive reports.
 

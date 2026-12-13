@@ -18,13 +18,13 @@ STUB
 chmod +x "$sandbox/bin/launchctl"
 export OPTIMIZE=-Onone
 python3 -B install-dashboard.py
-codesign --verify --strict "$HOME/Applications/PixJet.app"
+codesign --verify --strict "$HOME/Applications/MaterialX.app"
 state="$HOME/Library/Application Support/Avo Control"
 test -x "$state/runtime/node"
 test -x "$state/runtime/adb"
 test -s "$state/runtime/scrcpy-server"
 test -x "$state/recovery.py"
-test -x "$HOME/Applications/PixJet Controls/Dashboard.command"
+test -x "$HOME/Applications/MaterialX Controls/Dashboard.command"
 test ! -f "$HOME/Library/LaunchAgents/local.avo.recovery.plist"
 test -d "$state/dashboard/lab"
 test -f "$state/dashboard/web/themes.js"

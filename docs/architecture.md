@@ -1,4 +1,4 @@
-# How PixJet controls Android
+# How MaterialX controls Android
 
 The app and dashboard control the same local Android guest.
 

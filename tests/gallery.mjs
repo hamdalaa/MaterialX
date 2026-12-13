@@ -15,6 +15,8 @@ export async function captureGallery(page) {
     await page.waitForSelector('#notice:empty',{state:'attached'});
     await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'||a.effect.getTiming().iterations===Infinity));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await page.locator(".brand span").innerText(),"MaterialX");
+    assert((await page.locator("#intro").innerText()).includes("MaterialX") || !["dashboard-dark","dashboard-light","mobile-device","tool-library","mobile-tools"].includes(name));
     assert(!/\bAvo\b|emulatorVersion|protocolVersion|\bdemo\b/i.test(await page.locator('body').innerText()));
     const options={path:'reports/gallery/'+name+'.png',caret:'hide'};
     if(selector){

@@ -13,7 +13,7 @@ import AVFoundation
     verifyGameMapping()
     await model.refresh()
     guard !model.views.isEmpty else{report("No display for live checks");exit(1)}
-    guard let win=NSApp.windows.first(where:{$0.title=="PixJet"}),let root=win.contentView else{report("No window");exit(1)}
+    guard let win=NSApp.windows.first(where:{$0.title=="MaterialX"}),let root=win.contentView else{report("No window");exit(1)}
     for _ in 0..<90 {if model.phone.video.sampleBufferRenderer.displayedPixelBuffer() != nil{break}; await wait(100)}
     report("Video \(model.phone.status), image \(model.phone.capture() != nil), catalog \(model.tools.count)")
     await wait(400)

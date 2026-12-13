@@ -11,7 +11,7 @@ struct QuickPanel:View {
     func next(_ f:@escaping ()->Void){m.sheet=nil;DispatchQueue.main.asyncAfter(deadline:.now()+0.22){f()}}
     var body:some View{
         VStack(alignment:.leading,spacing:17){
-            HStack{Text(names[name] ?? "PixJet").font(.google(24,.semibold));Spacer();IconButton("xmark","Close"){m.sheet=nil}.keyboardShortcut(.cancelAction)}
+            HStack{Text(names[name] ?? "MaterialX").font(.google(24,.semibold));Spacer();IconButton("xmark","Close"){m.sheet=nil}.keyboardShortcut(.cancelAction)}
             switch name {
             case "@search":search
             case "@power":
@@ -19,7 +19,7 @@ struct QuickPanel:View {
                 HStack{
                     Button("Start"){next{m.run{_=try await m.call("start")}}}.pill(true)
                     ForEach(["Restart","Stop"],id:\.self){title in
-                        Button(title){next{m.confirmation=ActionRequest(title:title+" Android?",message:"PixJet will save a checkpoint first."){try await m.command(title.lowercased())}}}.pill()
+                        Button(title){next{m.confirmation=ActionRequest(title:title+" Android?",message:"MaterialX will save a checkpoint first."){try await m.command(title.lowercased())}}}.pill()
                     }
                 }
             case "@rotation":

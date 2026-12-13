@@ -44,7 +44,7 @@ enum Local {
         }
         guard (response.1 as? HTTPURLResponse)?.statusCode==200 else{
             let error=(try? JSONSerialization.jsonObject(with:response.0)) as? ObjectMap
-            throw LocalError(error?["error"] as? String ?? "PixJet could not complete this request.")
+            throw LocalError(error?["error"] as? String ?? "MaterialX could not complete this request.")
         }
         return response.0
     }
@@ -149,7 +149,7 @@ enum Local {
                 if !views.contains(where:{$0["display"] as? Int==display}),let next=views.first?["display"] as? Int{display=next}
                 sync()
                 if tools.isEmpty {tools=try await Local.json("tools") as? [ObjectMap] ?? []}
-            }catch {offline="Waiting for PixJet…"}
+            }catch {offline="Waiting for MaterialX…"}
         }
         pendingRefresh=t;await t.value;pendingRefresh=nil
     }
@@ -197,7 +197,7 @@ enum Local {
     }
     func capture(){
         guard let image=phone.capture(),let data=image.tiffRepresentation,let bitmap=NSBitmapImageRep(data:data),let png=bitmap.representation(using:.png,properties:[:]) else{toast("Wait for the first frame");return}
-        let dialog=NSSavePanel();dialog.allowedContentTypes=[.png];dialog.nameFieldStringValue="PixJet-\(Int(Date().timeIntervalSince1970)).png"
+        let dialog=NSSavePanel();dialog.allowedContentTypes=[.png];dialog.nameFieldStringValue="MaterialX-\(Int(Date().timeIntervalSince1970)).png"
         if dialog.runModal() == .OK,let url=dialog.url{do{try png.write(to:url,options:.atomic);toast("Screenshot saved")}catch{self.error=error.localizedDescription}}
     }
     func rotate(_ angle:String){

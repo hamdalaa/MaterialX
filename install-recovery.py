@@ -15,7 +15,7 @@ BASE.mkdir(parents=True, exist_ok=True, mode=0o700)
 program = BASE/'recovery.py'
 shutil.copyfile(Path(__file__).with_name('recovery.py'), program)
 program.chmod(0o700)
-controls = HOME/'Applications/PixJet Controls'
+controls = HOME/'Applications/MaterialX Controls'
 controls.mkdir(parents=True, exist_ok=True)
 for title, verb in [('Fast Start', 'fast'), ('Identity', 'id'), ('Recovery Status', 'status'),
                     ('Checkpoint and Restart', 'restart')]:

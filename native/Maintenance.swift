@@ -255,11 +255,11 @@ private struct MaintenanceContent: View {
 
     private var aboutView: some View {
         VStack(alignment: .leading, spacing: 12) {
-            field("PixJet", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—")
+            field("MaterialX", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—")
             field("Android", model.status["androidVersion"] as? String ?? "—")
             field("MCP tools", String(model.tools.count))
             Button("Check for engine updates ↗"){AvoCLI.open("check-for-updates")}.pill()
-            Text("PixJet is an independent Android controller for macOS. Google Sans Flex is licensed under the SIL Open Font License.").foregroundStyle(model.colors.sub)
+            Text("MaterialX is an independent Android controller for macOS. Google Sans Flex is licensed under the SIL Open Font License.").foregroundStyle(model.colors.sub)
         }.panel()
     }
 

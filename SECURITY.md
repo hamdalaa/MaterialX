@@ -1,6 +1,6 @@
 # Security and privacy
 
-For a sensitive issue, use [private vulnerability reporting](https://github.com/hamdalaa/pixjet/security/advisories/new). Include the affected commit and a minimal example with synthetic data. Keep device details, secrets and raw reports out of public issues.
+For a sensitive issue, use [private vulnerability reporting](https://github.com/hamdalaa/MaterialX/security/advisories/new). Include the affected commit and a minimal example with synthetic data. Keep device details, secrets and raw reports out of public issues.
 
 ## Local access
 

@@ -114,7 +114,7 @@ theme(localStorage.appearance==='dark');
 $('#theme').onclick=()=>{const dark=!document.body.classList.contains('dark');theme(dark);shareStyle({dark})};
 $('#prefs').innerHTML=icon('settings');
 $('#prefs').title='Dashboard settings';$('#theme').title='Switch theme';
-$('#prefs').onclick=()=>modal('Dashboard settings',`<p>Paired to this browser profile on this Mac. Background tabs stop updating the preview.</p><label>Device sidebar<select id="sidebar"><option value="apps">App shortcuts</option><option value="hardware">Device details</option></select></label><label>Preview mode<select id="previewMode"><option value="video">Smooth video · up to 1920 px</option><option value="compact">Compact video · up to 1280 px</option><option value="stills">Periodic screenshots</option></select></label><label>Screenshot interval<select id="rate">${[120,300,700,1500,3000].map(v=>opt(v,v+' ms')).join('')}</select></label><p>Video follows Android at up to 60 fps. The size limit applies to the longer edge. Full-resolution screenshots take over if video is unavailable.</p>${group(btn('mirror','monitor','Native mirror')+btn('forget','lock-keyhole','Unpair browser'))}<details class="credits"><summary>About PixJet &amp; credits</summary><p>PixJet is an Android dashboard for macOS. Android is a trademark of Google LLC.</p><p>The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p><p>Google Sans Flex · SIL OFL 1.1<br>Material Symbols Rounded · Apache 2.0</p></details>`);
+$('#prefs').onclick=()=>modal('Dashboard settings',`<p>Paired to this browser profile on this Mac. Background tabs stop updating the preview.</p><label>Device sidebar<select id="sidebar"><option value="apps">App shortcuts</option><option value="hardware">Device details</option></select></label><label>Preview mode<select id="previewMode"><option value="video">Smooth video · up to 1920 px</option><option value="compact">Compact video · up to 1280 px</option><option value="stills">Periodic screenshots</option></select></label><label>Screenshot interval<select id="rate">${[120,300,700,1500,3000].map(v=>opt(v,v+' ms')).join('')}</select></label><p>Video follows Android at up to 60 fps. The size limit applies to the longer edge. Full-resolution screenshots take over if video is unavailable.</p>${group(btn('mirror','monitor','Native mirror')+btn('forget','lock-keyhole','Unpair browser'))}<details class="credits"><summary>About MaterialX &amp; credits</summary><p>MaterialX is an Android dashboard for macOS. Android is a trademark of Google LLC.</p><p>The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p><p>Google Sans Flex · SIL OFL 1.1<br>Material Symbols Rounded · Apache 2.0</p></details>`);
 $('#prefs').addEventListener('click',()=>{$('#sidebar').value=localStorage.sidebar||'apps';$('#rate').value=localStorage.rate||300;$('#previewMode').value=localStorage.previewMode||'video'});
 document.addEventListener('change',e=>{if(e.target.id==='sidebar'){localStorage.sidebar=e.target.value;if(page==='device')updateDevice()}if(e.target.id==='previewMode'){localStorage.previewMode=e.target.value;videoRetry=0;stopVideo(false);syncVideo();schedule(0)}if(e.target.id==='rate')localStorage.rate=e.target.value});
 const badge=(text,active)=>`<span class="pill ${active?'':'offline'}"><i class="dot"></i>${esc(text)}</span>`;
@@ -628,7 +628,7 @@ function navigate(){
  stopVideo();resize?.disconnect();refreshId++;if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=null;clearTimeout(wait);clearTimeout(netTimer);
  $('nav').innerHTML=Object.entries(pages).map(([p,[ic,title]])=>`<a href="#${p}" ${p===page?'aria-current="page"':''} class="${p===page?'active':''}">${icon(ic)}${title}</a>`).join('');
  alignTab();dialog.close();renderHeading();
- document.title=pages[page][1]+' · PixJet';
+ document.title=pages[page][1]+' · MaterialX';
  Promise.resolve(({device,apps,tools:library,network,recovery})[page]()).catch(failure);
  if(page==='device'){schedule(0);syncVideo()}
 }
@@ -671,7 +671,7 @@ async function act(action){
   tool('checkpoint',{name:'Snapshot '+new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16).replace('T',' ').replace(':','-')});
   body.querySelector('input[name=name]').select();break
  }
- case 'power':modal('Power',`<p>Stopping or restarting closes Android apps. PixJet will save a checkpoint first.</p>${group(btn('start','play','Start / resume')+btn('restart','refresh-cw','Restart')+btn('stop','power','Stop'))}`);break;
+ case 'power':modal('Power',`<p>Stopping or restarting closes Android apps. MaterialX will save a checkpoint first.</p>${group(btn('start','play','Start / resume')+btn('restart','refresh-cw','Restart')+btn('stop','power','Stop'))}`);break;
  case 'start':await call('start');dialog.close();await refresh();schedule(0);break;
  case 'stop':case 'restart':confirmAction(human(id)+' Android','Save edits before continuing. Android will close its current apps.',human(id),()=>manage(id));break;
  case 'root':{
@@ -679,14 +679,14 @@ async function act(action){
   const cmd=m.root.magisk?'root off':'root on';
   confirmAction('Turn '+cmd+'?','Changing Magisk restarts Android. The debug shell can still run as root with Magisk off. Save any open work first.','Turn '+cmd,()=>manage(cmd));break
  }
- case 'restore':confirmAction('Restore checkpoint?',`Roll back Android apps and data to ${m.points.find(p=>p.id===arg)?.detail||arg}. PixJet will save the current disk before restoring.`,'Restore',()=>manage('restore',{id:arg}));break;
+ case 'restore':confirmAction('Restore checkpoint?',`Roll back Android apps and data to ${m.points.find(p=>p.id===arg)?.detail||arg}. MaterialX will save the current disk before restoring.`,'Restore',()=>manage('restore',{id:arg}));break;
  case 'wifi':{const value=!m.wifi;confirmAction('Turn Wi-Fi '+(value?'on':'off')+'?',value?'Reconnect Android to Wi-Fi.':'This can interrupt current downloads and sessions.','Apply',()=>call('set_wifi',{value}));break}
  case 'mirror':await manage('mirror');toast('Opening native mirror on Mac');break;
  case 'full':if(document.fullscreenElement)await document.exitFullscreen();else await $('.stage').requestFullscreen();break;
  case 'capture':{
   const video=$('#motion.streaming');
   if(!frameUrl&&!video)throw Error('Wait for the first frame');
-  const a=document.createElement('a');a.href=video?video.toDataURL('image/png'):frameUrl;a.download='PixJet-'+Date.now()+'.png';a.click();toast('Screenshot saved');break
+  const a=document.createElement('a');a.href=video?video.toDataURL('image/png'):frameUrl;a.download='MaterialX-'+Date.now()+'.png';a.click();toast('Screenshot saved');break
  }
  case 'pause':setPaused(!paused);break;
  case 'back':case 'home':case 'switch':await call('key',{display,key:id==='switch'?'APP_SWITCH':id.toUpperCase()});schedule(0);break;
@@ -740,4 +740,4 @@ async function init(){
  tools=await api('tools');await refresh();
  setInterval(()=>refresh().catch(failure),3500)
 }
-init().catch(e=>{key=null;content.innerHTML=`<div class="card paired"><h2>Connect this browser</h2><p>${esc(e.message)}. On your Mac, open <b>Applications → PixJet Controls → Dashboard.command</b> in your home folder to pair your browser.</p>${btn('reload','refresh-cw','Try again')}</div>`;content.querySelector('button').onclick=()=>location.reload()})
+init().catch(e=>{key=null;content.innerHTML=`<div class="card paired"><h2>Connect this browser</h2><p>${esc(e.message)}. On your Mac, open <b>Applications → MaterialX Controls → Dashboard.command</b> in your home folder to pair your browser.</p>${btn('reload','refresh-cw','Try again')}</div>`;content.querySelector('button').onclick=()=>location.reload()})
