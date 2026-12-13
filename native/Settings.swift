@@ -12,13 +12,13 @@ enum AvoCLI {
             let data=pipe.fileHandleForReading.readDataToEndOfFile()
             p.waitUntilExit()
             let message=String(decoding:data,as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines)
-            if p.terminationStatus != 0 {throw LocalError(message.isEmpty ? "Avo did not complete the operation.":String(message.prefix(650)))}
+            if p.terminationStatus != 0 {throw LocalError(message.isEmpty ? "The emulator did not complete the operation.":String(message.prefix(650)))}
             return message
         }.value
     }
     static func json(_ args:[String]) async throws ->ObjectMap {
         let s=try await run(args)
-        guard let j=try JSONSerialization.jsonObject(with:Data(s.utf8)) as? ObjectMap else{throw LocalError("Unexpected response from Avo.")}
+        guard let j=try JSONSerialization.jsonObject(with:Data(s.utf8)) as? ObjectMap else{throw LocalError("Unexpected response from the emulator.")}
         return j
     }
     @MainActor static func open(_ pane:String) {
@@ -67,12 +67,12 @@ enum AvoCLI {
                 guard let n=Int(value(path)),n>=240 else{throw LocalError("Enter whole window dimensions of at least 240 points.")}
             }
             let old=values.keys.filter{stored($0).isEmpty}
-            guard old.isEmpty else {throw LocalError("Unavailable in this Avo build: "+old.joined(separator:", "))}
+            guard old.isEmpty else {throw LocalError("Unavailable in the installed engine: "+old.joined(separator:", "))}
             let args=values.keys.sorted().map{$0+"="+values[$0]!}
             _=try await AvoCLI.run(["config"]+args)
             config=try await AvoCLI.json(["config"])
             for (path,value) in values where stored(path)==value {pending[path]=nil}
-            info=pending.isEmpty ? "Saved and verified. Restart Android for hardware changes.":"Avo did not apply every change. Review the remaining settings."
+            info=pending.isEmpty ? "Saved and verified. Restart Android for hardware changes.":"The emulator did not apply every change. Review the remaining settings."
         }catch{info=error.localizedDescription}
     }
 }
@@ -103,7 +103,7 @@ struct AvoPreferences:View {
       ["privacy","Privacy & Security","hand.raised","identity hardware profile device"],
       ["fingerprints","Fingerprints","touchid","sensor touch"],
       ["developer","Developer","terminal","adb root debug port"],
-      ["about","About Avo","info.circle","version updates"],
+      ["about","About","info.circle","version updates"],
       ["desk","Pixel Flight Deck","paintpalette","theme palette color video wallpaper game controls"]
     ]
     var c:Palette{m.colors}
@@ -128,7 +128,7 @@ struct AvoPreferences:View {
                 HStack{
                     Text(panes.first{$0[0]==section}?[1] ?? "").font(.google(24,.semibold))
                     Spacer()
-                    if section != "desk" {Button("Open in Avo ↗"){AvoCLI.open(section)}.buttonStyle(.plain).foregroundStyle(c.accent)}
+                    if section != "desk" {Button("Advanced settings ↗"){AvoCLI.open(section)}.buttonStyle(.plain).foregroundStyle(c.accent)}
                     IconButton("arrow.clockwise","Reload values"){Task{await s.reload()}}
                 }
                 ZStack(alignment:.top){
@@ -194,7 +194,7 @@ struct AvoPreferences:View {
         VStack(alignment:.leading,spacing:15){
             VStack(alignment:.leading,spacing:14){
                 Text("Window preferences apply immediately.").foregroundStyle(c.sub)
-                Picker("Avo windows",selection:$appearance){Text("System").tag("system");Text("Light").tag("light");Text("Dark").tag("dark")}
+                Picker("Android windows",selection:$appearance){Text("System").tag("system");Text("Light").tag("light");Text("Dark").tag("dark")}
                     .pickerStyle(.segmented).onChange(of:appearance){_,v in
                         DistributedNotificationCenter.default().postNotificationName(Notification.Name("com.avodroid.appearanceChanged"),object:nil,userInfo:["AvoAppearance":v],deliverImmediately:true)
                     }
@@ -284,9 +284,9 @@ struct AvoPreferences:View {
                         let p=NSOpenPanel();p.canChooseDirectories=true;p.canChooseFiles=false
                         if p.runModal() == .OK,let url=p.url{s.set("sharedFolderPath",url.path);s.set("shareFolder","true")}
                     }.pill()
-                }else{Button("Choose shared folder in Avo ↗"){AvoCLI.open("storage")}.pill()}
-                Picker("Scroll in Avo windows",selection:$scroll){Text("Automatic").tag("automatic");Text("Mouse wheel").tag("mouseWheel");Text("Swipe").tag("swipe")}
-                Button("Choose a location in Avo ↗"){AvoCLI.open("devices")}.buttonStyle(.plain).foregroundStyle(c.accent)
+                }else{Button("Choose shared folder ↗"){AvoCLI.open("storage")}.pill()}
+                Picker("Scroll in Android windows",selection:$scroll){Text("Automatic").tag("automatic");Text("Mouse wheel").tag("mouseWheel");Text("Swipe").tag("swipe")}
+                Button("Choose a location ↗"){AvoCLI.open("devices")}.buttonStyle(.plain).foregroundStyle(c.accent)
             }.panel()
         }
     }

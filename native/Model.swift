@@ -44,7 +44,7 @@ enum Local {
         }
         guard (response.1 as? HTTPURLResponse)?.statusCode==200 else{
             let error=(try? JSONSerialization.jsonObject(with:response.0)) as? ObjectMap
-            throw LocalError(error?["error"] as? String ?? "Avo could not complete this request.")
+            throw LocalError(error?["error"] as? String ?? "Pixel Flight Deck could not complete this request.")
         }
         return response.0
     }
@@ -149,7 +149,7 @@ enum Local {
                 if !views.contains(where:{$0["display"] as? Int==display}),let next=views.first?["display"] as? Int{display=next}
                 sync()
                 if tools.isEmpty {tools=try await Local.json("tools") as? [ObjectMap] ?? []}
-            }catch {offline="Waiting for the Avo service…"}
+            }catch {offline="Waiting for Pixel Flight Deck…"}
         }
         pendingRefresh=t;await t.value;pendingRefresh=nil
     }

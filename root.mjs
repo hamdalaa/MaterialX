@@ -14,7 +14,7 @@ if(previous.requested!==on || previous.magisk!==on){
 const end=Date.now()+240000;
 while(Date.now()<end){
  await sleep(2000);
- if((await config()).rooted!==on)throw Error("Avo reverted the root setting. Check its notification.");
+ if((await config()).rooted!==on)throw Error("The emulator reverted the root setting. Check its notification.");
  try{
   await waitReady(5000);
   const current=await rootStatus();
@@ -24,4 +24,4 @@ while(Date.now()<end){
   process.exit(0);
  }catch{}
 }
-throw Error("Avo has not confirmed the root state yet");
+throw Error("The emulator has not confirmed the root state yet");

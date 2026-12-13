@@ -16,9 +16,9 @@ extension Dashboard{
     func window(_ pkg:String){
         run { [self] in
             if AvoCLI.shim(pkg)==nil{_=try await AvoCLI.run(["shortcuts",pkg])}
-            guard let url=AvoCLI.shim(pkg) else{throw LocalError("Avo could not find this app’s Mac window.")}
+            guard let url=AvoCLI.shim(pkg) else{throw LocalError("Pixel Flight Deck could not find this app’s Mac window.")}
             _=try await NSWorkspace.shared.openApplication(at:url,configuration:.init())
-            toast("Opened in Avo")
+            toast("Opened in a separate window")
         }
     }
     func importPackage(){
@@ -80,7 +80,7 @@ struct WindowFeatures:View{
             ForEach([["Key mapping editor","⇧⌘K"],["Translate screen","⇧⌘T"],["Start or stop recording","⇧⌘R"],["Save screenshot","⇧⌘S"],["Set location","⌥⌘L"],["Shake","⌃⌘Z"],["Rotate","⌘R"]],id:\.self){row in
                 HStack{Text(row[0]);Spacer();Text(row[1]).foregroundStyle(model.colors.sub).monospaced()}
             }
-            Text("These shortcuts work in the selected Avo app window. Its View and Controls menus include gamepad support, phone style and window pinning.").foregroundStyle(model.colors.sub)
+            Text("These shortcuts work in the selected Android app window. Its View and Controls menus include gamepad support, phone style and window pinning.").foregroundStyle(model.colors.sub)
         }.padding(25).frame(width:540)
     }
 }

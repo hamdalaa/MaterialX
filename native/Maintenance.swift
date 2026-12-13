@@ -191,7 +191,7 @@ private struct MaintenanceContent: View {
                 field("Data to move", bytes(candidate["moveBytes"]))
                 Toggle("Keep a copy in the original folder", isOn: $keepOld)
                 Button("Move Android data…") {
-                    let effect = keepOld ? "The original copy will stay in place." : "Avo will remove the original data after the move."
+                    let effect = keepOld ? "The original copy will stay in place." : "The emulator will remove the original data after the move."
                     let args = ["storage", "location", destination, "move", "--stop-android"] + (keepOld ? ["--keep-old"] : [])
                     pending = PendingMaintenance(title: "Move Android data?", message: "Android will stop and move its data to \(folder). \(effect) Save your open work first.", args: args)
                 }.pill(true).disabled(blocked || candidate["currentAvailable"] as? Bool != true)
@@ -204,7 +204,7 @@ private struct MaintenanceContent: View {
             field("Version", model.status["androidVersion"] as? String ?? data["android"] as? String ?? "—")
             field("Build", data["build"] as? String ?? "—")
             field("State", (model.status["state"] as? String ?? "Unknown").capitalized)
-            Text("Use Avo’s Android settings to manage system images and choose a version for the next start.")
+            Text("Use advanced Android settings to manage system images and choose a version for the next start.")
                 .foregroundStyle(model.colors.sub)
         }.panel()
     }
@@ -233,7 +233,7 @@ private struct MaintenanceContent: View {
                         }
                         Spacer()
                         Button("Restore") {
-                            pending = PendingMaintenance(title: "Restore checkpoint?", message: "Roll Android apps and data back to \(label) from \(date)? Avo saves the current disk first.", args: ["checkpoints", "restore", id])
+                            pending = PendingMaintenance(title: "Restore checkpoint?", message: "Roll Android apps and data back to \(label) from \(date)? The emulator saves the current disk first.", args: ["checkpoints", "restore", id])
                         }.pill()
                         IconButton("trash", "Delete checkpoint") {
                             pending = PendingMaintenance(title: "Delete checkpoint?", message: "Permanently delete \(label) from \(date)? You will lose this restore point.", args: ["checkpoints", "delete", id])
@@ -249,19 +249,17 @@ private struct MaintenanceContent: View {
         return VStack(alignment: .leading, spacing: 12) {
             field("Google apps", installed.map { $0 ? "Installed" : "Not installed" } ?? "Unknown")
             field("Android", data["android"] as? String ?? "—")
-            Text("Avo checks package compatibility with your Android version. Use Google Apps in Avo to choose a package or manage an existing installation.").foregroundStyle(model.colors.sub)
+            Text("The emulator checks package compatibility with your Android version. Open Google Apps to choose a package or manage an existing installation.").foregroundStyle(model.colors.sub)
         }.panel()
     }
 
     private var aboutView: some View {
-        let avo = Bundle(url: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Avo.app"))
-        return VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             field("Pixel Flight Deck", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—")
-            field("Avo", avo?.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—")
             field("Android", model.status["androidVersion"] as? String ?? "—")
             field("MCP tools", String(model.tools.count))
-            Button("Check for updates in Avo ↗"){AvoCLI.open("check-for-updates")}.pill()
-            Text("Pixel Flight Deck is an independent native controller for Avo. Google Sans Flex is licensed under the SIL Open Font License.").foregroundStyle(model.colors.sub)
+            Button("Check for engine updates ↗"){AvoCLI.open("check-for-updates")}.pill()
+            Text("Pixel Flight Deck is an independent Android controller for macOS. Google Sans Flex is licensed under the SIL Open Font License.").foregroundStyle(model.colors.sub)
         }.panel()
     }
 
@@ -273,7 +271,7 @@ private struct MaintenanceContent: View {
         let descriptions = ["ready": "Virtual sensor available", "unsupported": "This image has no supported virtual sensor.", "androidStopped": "Start Android to use the virtual sensor.", "noScreenLock": "Set a PIN, pattern or password in Android before enrolling a test finger."]
         return VStack(alignment: .leading, spacing: 14) {
             Text(descriptions[availability ?? ""] ?? "Checking virtual sensor…").font(.google(16, .medium))
-            Text("Avo uses named test fingers without collecting biometric data. To enroll one, start fingerprint setup in Android Settings, then select Touch here.").foregroundStyle(model.colors.sub)
+            Text("The emulator uses named test fingers without collecting biometric data. To enroll one, start fingerprint setup in Android Settings, then select Touch here.").foregroundStyle(model.colors.sub)
             if availability == "ready" && !ready { Text("Unlock Android with its screen lock before testing.").foregroundStyle(model.colors.danger) }
             HStack {
                 TextField("Test finger name", text: $name).textFieldStyle(.roundedBorder)
@@ -292,7 +290,7 @@ private struct MaintenanceContent: View {
                         Image(systemName: "touchid").font(.title2)
                         VStack(alignment: .leading) {
                             Text(label)
-                            Text(fingers[i]["enrolled"] as? Bool == true ? "Enrolled in Android" : "Avo only").foregroundStyle(model.colors.sub)
+                            Text(fingers[i]["enrolled"] as? Bool == true ? "Enrolled in Android" : "Not enrolled").foregroundStyle(model.colors.sub)
                         }
                         Spacer()
                         Button("Touch") { Task { await perform(["fingerprints", "touch", String(id)]) } }.pill().disabled(!ready)

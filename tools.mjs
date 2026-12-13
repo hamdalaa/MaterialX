@@ -40,13 +40,13 @@ export function extend(register,api=device){
    return {[key]:actual};
   },false);
  }
- host('identity','Stable Avo storage ID and name shared with the local recovery controls.',async()=>{
+ host('identity','Stable virtual device storage ID and name shared with the local recovery controls.',async()=>{
   const data=(await json('storage')).data;
   const id=data.id.toLowerCase();
-  return {id,name:'Avo-'+id.slice(0,8),android:data.android};
+  return {id,name:'Pixel-'+id.slice(0,8),android:data.android};
  });
  host('recovery_status','Local checkpoint watcher state and managed recovery history.',api.recoveryStatus);
- host('storage','Avo disk usage and checkpoint count.',async()=>(await json('storage')).data);
+ host('storage','Virtual disk usage and checkpoint count.',async()=>(await json('storage')).data);
  host('gpu_cache','GPU shader cache size in bytes.',async()=>({bytes:(await json('gpu-cache')).bytes}));
  configView('graphics','Graphics profiles and overrides.',['appGraphics','gameGraphics','phoneGraphics','graphicsOverrides']);
  configView('hardware','Virtual hardware and renderer configuration.',['cpuCount','memoryMiB','rendererMode','renderer','glesVersion','deviceProfileID','dataDiskGiB']);
@@ -54,13 +54,13 @@ export function extend(register,api=device){
  configView('network_config','Current virtual network conditions.',['wifiEnabled','networkSpeed','cellularEnabled','mobileNetworkType','cellularSignal']);
  configView('power_policy','VM idle and memory policy.',['balloonWhenIdle','autoPauseMinutes','fpsLimit']);
  read('app_graphics','Show per-app graphics overrides.',pkg,a=>json('app-graphics',a.package),false);
- setting('set_fps','Set Avo frame cap in Hz.','fpsLimit',z.union([30,60,90,120].map(n=>z.literal(n))));
+ setting('set_fps','Set the frame cap in Hz.','fpsLimit',z.union([30,60,90,120].map(n=>z.literal(n))));
  setting('set_network_speed','Simulate a network speed. Use full to remove throttling.','networkSpeed',z.enum(['full','nr','lte','hspa','umts','edge','gprs']));
  setting('set_signal','Set simulated cellular signal bars.','cellularSignal',int(0,4));
  setting('set_radio','Set the simulated cellular network type.','mobileNetworkType',z.enum(['nr','lte','hspa','umts','edge','gprs']));
  setting('set_wifi','Connect or disconnect guest Wi-Fi. May interrupt transfers.','wifiEnabled',z.boolean());
  setting('set_cellular','Toggle virtual cellular service.','cellularEnabled',z.boolean());
- setting('set_balloon','Allow Avo to reclaim guest memory when idle.','balloonWhenIdle',z.boolean());
+ setting('set_balloon','Allow the emulator to reclaim guest memory when idle.','balloonWhenIdle',z.boolean());
  register('set_app_graphics','Override one graphics field for an app. May resize its window.',{...pkg,change:z.discriminatedUnion('field',[
   z.object({field:z.literal('orientation'),value:z.enum(['portrait','landscape'])}),
   z.object({field:z.literal('mode'),value:z.enum(['fixed','followWindow','deviceProfile'])}),

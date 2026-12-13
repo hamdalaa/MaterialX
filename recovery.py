@@ -21,7 +21,7 @@ os.umask(0o077)
 def run(*args):
     p = subprocess.run([str(CTL),*args], text=True, capture_output=True, timeout=150)
     if p.returncode:
-        raise RuntimeError(p.stderr.strip()[:240] or 'Avo command failed')
+        raise RuntimeError(p.stderr.strip()[:240] or 'Emulator command failed')
     return json.loads(p.stdout) if p.stdout.strip() else {}
 
 def save(path, obj):
@@ -35,7 +35,7 @@ def save(path, obj):
 def identity():
     storage = run('storage')
     key = str(uuid.UUID(storage['data']['id']))
-    return {'id':key,'name':'Avo-'+key[:8], 'android':storage['data']['android']}, storage['volume']['freeBytes']
+    return {'id':key,'name':'Pixel-'+key[:8], 'android':storage['data']['android']}, storage['volume']['freeBytes']
 
 def detect(old,new):
     before,after = old.get('state'),new['state']

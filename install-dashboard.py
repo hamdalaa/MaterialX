@@ -15,7 +15,7 @@ domain=f'gui/{os.getuid()}'
 target=home/'Library/LaunchAgents'/(label+'.plist')
 app=home/'Applications/Pixel Flight Deck.app'
 deployment=state/'dashboard'
-controls=home/'Applications/Avo Controls'
+controls=home/'Applications/Pixel Flight Deck Controls'
 if not args.replace and any(p.exists() for p in (target,app,deployment,controls,state/'runtime',state/'recovery.py')):
     sys.exit('Existing installation found. Quit Pixel Flight Deck and run npm run setup -- --replace to update.')
 subprocess.run(['bash','native/build.sh',str(app)],cwd=root,check=True)
@@ -40,7 +40,7 @@ pl=dict(Label=label,ProgramArguments=[str(node),str(root/'dashboard.mjs')],Worki
             **{k:os.environ[k] for k in ('JAVA_HOME','ANDROID_HOME') if k in os.environ}})
 with target.open('wb') as f:plistlib.dump(pl,f)
 target.chmod(0o600)
-controls=home/'Applications/Avo Controls'
+controls=home/'Applications/Pixel Flight Deck Controls'
 controls.mkdir(parents=True,exist_ok=True)
 launcher=controls/'Dashboard.command'
 launcher.write_text('''#!/bin/zsh
@@ -59,7 +59,7 @@ for n in {1..30}; do
  fi
  sleep 0.5
 done
-echo 'Avo dashboard is unavailable. Check dashboard.log in Avo Control.' >&2
+echo 'Pixel Flight Deck is unavailable. Check the dashboard log.' >&2
 exit 1
 ''')
 launcher.chmod(0o700)

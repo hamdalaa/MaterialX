@@ -26,7 +26,7 @@ const keyFile=user+'/dashboard.key';
 try{await writeFile(keyFile,randomBytes(32).toString('hex'),{flag:'wx',mode:0o600})}catch(e){if(e.code!=='EEXIST')throw e}
 const key=await readFile(keyFile,'utf8');
 if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid local key');
-const mcp=new Client({name:'avo-dashboard',version:'1.0.0'});
+const mcp=new Client({name:'pixel-flight-deck-dashboard',version:'1.0.0'});
 await mcp.connect(new StdioClientTransport({command:process.execPath,args:[base+'server.mjs']}));
 mcp.onclose=()=>process.exit(1);
 const {tools}=await mcp.listTools();
@@ -90,7 +90,7 @@ async function machine(){
  if(s.state==='running'&&!job){
   try{await connect();[views,root]=await Promise.all([displays(),rootStatus()])}catch{}
  }
- return {s,id,stats,preferences,name:'Avo-'+id.slice(0,8),cores:c.cpuCount,ram:c.memoryMiB,fps:c.fpsLimit,wifi:c.wifiEnabled,speed:c.networkSpeed,root,cpu,rss,views,apps:list,points:JSON.parse(checkpoints).checkpoints,job,log};
+ return {s,id,stats,preferences,name:'Pixel Flight Deck',cores:c.cpuCount,ram:c.memoryMiB,fps:c.fpsLimit,wifi:c.wifiEnabled,speed:c.networkSpeed,root,cpu,rss,views,apps:list,points:JSON.parse(checkpoints).checkpoints,job,log};
 }
 async function manage(a){
  if(job)throw Error('A device change is already in progress');
@@ -219,7 +219,7 @@ const server=createServer(async(req,res)=>{
   const value=await route(path,a);
   send(200,value,Buffer.isBuffer(value)?'image/png':'application/json');
  }catch(e){
-  const error=e.code==='EEXIST'?'Filename already in use':e.code?'Operation unavailable. Check Avo and the local service.':e.message.slice(0,350);
+  const error=e.code==='EEXIST'?'Filename already in use':e.code?'Operation unavailable. Check Android and the local service.':e.message.slice(0,350);
   if(!res.headersSent)send(400,{error});
  }
 });

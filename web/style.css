@@ -424,6 +424,3 @@ nav.aligned a.active,nav.aligned .active .symbol{background:transparent}
 @media(min-width:900px) and (max-width:1020px){
  .bar nav a{padding:0 8px;gap:5px;font-size:13px}
 }
-
-.demoInfo{margin:12px 0 -6px;min-height:32px;padding:0 14px;font-size:13px;background:var(--tint);color:var(--intense);gap:7px}
-.demoInfo .symbol{font-size:17px}

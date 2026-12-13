@@ -1,6 +1,6 @@
-# How Pixel Flight Deck connects to Avo
+# How Pixel Flight Deck controls Android
 
-The app and dashboard share one Avo guest. The demo uses a separate, simulated device.
+The app and dashboard control the same local Android guest.
 
 ```mermaid
 flowchart TD
@@ -18,24 +18,20 @@ flowchart TD
     Device --> CLI[avoctl]
     Mac -->|VM preferences| CLI
     Recovery[Optional recovery watcher] --> CLI
-    CLI --> Avo[Avo]
-    ADB --> Avo
+    CLI --> VM[Android emulator]
+    ADB --> VM
 ```
 
 ## Follow a request
 
 1. The native app reads the local service key. The browser exchanges a short-lived pairing code for a key. [The dashboard](../dashboard.mjs) checks the loopback host, origin and authorization before handling management calls.
 2. For a tool request, the dashboard checks the name against the discovered catalog. [The MCP server](../server.mjs) registers the tools, validates arguments and serializes operations within that process.
-3. [The device adapter](../device.mjs) talks to Avo through its CLI. Guest operations use the local ADB transport. The connection check verifies the listener and the guest boot state.
+3. [The device adapter](../device.mjs) talks to the emulator through its CLI. Guest operations use the local ADB transport. The connection check verifies the listener and the guest boot state.
 4. A separate AI client starts its own process. Its in-memory state and adjacent APK library depend on the server instance and path. Review the [local file map](setup.md#local-files) before choosing a path.
 
 ## Video and input
 
 The [native video layer](../native/Video.swift) starts [a private helper](../native/bridge.mjs) over pipes. The native client and dashboard share the [stream adapter](../live.mjs). A browser without usable video decoding can fall back to periodic stills.
-
-## What the demo can access
-
-The [preview server](../scripts/demo.mjs) obtains the tool catalog over stdio, closes that process and listens on an ephemeral loopback port. It serves an explicit list of static assets and the catalog. All POST requests are rejected. The [sample model](../demo/model.mjs) runs in the browser and simulates a small set of actions. It never receives a dashboard key.
 
 ## Where to make changes
 

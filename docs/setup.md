@@ -6,7 +6,7 @@ Start with the [quick start](../README.md#quick-start). The app, service and emu
 
 - Install the macOS Command Line Tools with `xcode-select --install` if needed. Check `swiftc --version` and make sure `xcrun --show-sdk-version` reports at least 15.
 - With Homebrew, `brew install node librsvg` and `brew install --cask android-platform-tools` provide Node, SVG rendering and ADB. Use a compatible scrcpy **3.3.4** distribution with its matching server. Check `scrcpy --version`. A newer server may use a different wire format.
-- Place the Avo app in your home Applications folder. Launch Avo and finish Android setup before connecting. Set ADB to 5867 in Avo's developer settings.
+- Install [Avo](https://github.com/nizwar/avo/releases) at `~/Applications/Avo.app`. Launch Avo and finish Android setup before connecting. Set ADB to 5867 in Avo's developer settings.
 - Optional APK inspection and dashboard installation require Android SDK Build Tools 37.0.0 and Java 21. Install the build tools through Android Studio's SDK Manager. The default SDK location is `~/Library/Android/sdk`. Set `ANDROID_HOME` and `JAVA_HOME` before setup if needed. A standalone MCP process needs those variables in its own environment for custom paths.
 
 Run `npm run doctor` to check the core tools. It does not start a VM, check for an Android boot or test the optional SDK.
@@ -16,7 +16,7 @@ Run `npm run doctor` to check the core tools. It does not start a VM, check for 
 | Path under your home directory | Purpose |
 | --- | --- |
 | `Applications/Pixel Flight Deck.app` | Locally compiled and ad hoc signed macOS application |
-| `Applications/Avo Controls/` | Pairing, status, identity, fast start and restart shortcuts |
+| `Applications/Pixel Flight Deck Controls/` | Pairing, status, identity, fast start and restart shortcuts |
 | `Library/LaunchAgents/local.avo.dashboard.plist` | Login service for the web dashboard and native management API |
 | `Library/Application Support/Avo Control/dashboard/server.mjs` | Installed MCP entry point with its own dependencies and adjacent APK library |
 | `Library/Application Support/Avo Control/runtime/` | Local copies of adb and scrcpy-server, plus a link to Node |

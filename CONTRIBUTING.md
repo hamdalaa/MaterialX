@@ -21,10 +21,10 @@ For a bug, include the smallest reproducible steps and the affected interface. R
 
 Keep device actions out of unattended tests. The optional `native/test.sh` and `native/measure.mjs` exercises interact with a running Android guest and may send gestures or create private reports. Use only with a disposable guest and explicit permission. Keep generated output local.
 
-## Dashboard preview checks
+## Dashboard screenshots
 
-Use `npm run demo` to work on the UI without pairing a real device. The preview uses [a separate sample model](demo/model.mjs) with the same dashboard code. Keep changes to guest behavior in the real service.
+Run `npm run test:preview` only with a running test device on a clean Android home screen. The capture test uses the production dashboard and a temporary browser profile. It reads the actual display and performance metrics and changes only the temporary dashboard preferences. It opens the rotation controls without rotating the device.
 
-Run `npm run test:preview` with Helium installed to check the desktop and mobile layout, app switching, rotation, checkpoints and tool search. Set `HELIUM_PATH` to the Helium executable if it is outside the usual macOS Applications folder. The test opens a temporary profile and fails on unexpected network requests or page errors.
+Install Helium first. Set `HELIUM_PATH` if the executable is outside the usual macOS Applications folder. The test selects **Device details** in the sidebar to keep installed apps out of the screenshots.
 
-The preview check writes light, dark and performance screenshots into `reports/`. Review them before updating the corresponding images under `docs/`. Use only sample data for public previews.
+Review every image under `reports/gallery/` for sensitive information before copying individual files into `docs/`. Device details do not hide the Android screen itself. Never publish a personal device ID, app list, pairing URL, private notification or connection history.

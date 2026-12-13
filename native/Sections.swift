@@ -68,7 +68,7 @@ struct AppsPage: View {
             Spacer()
             Menu {
                 Button("Open in a Mac window") { model.window(app.id) }
-                Button("All Avo app settings ↗") { AvoCLI.open("app/"+app.id) }
+                Button("Advanced app settings ↗") { AvoCLI.open("app/"+app.id) }
                 Button("Recreate shortcut") { model.run { _ = try await AvoCLI.run(["shortcuts",app.id]);model.toast("Shortcut updated") } }
                 Divider()
                 Button("Usage and sessions") { model.tool("@status",args) }
@@ -281,7 +281,7 @@ struct RecoveryPage: View {
                 }
             }
         } message: { point in
-            Text("Roll back Android apps and data to \(point.title) (\(point.detail))? Avo will save the current disk before restoring.")
+            Text("Roll back Android apps and data to \(point.title) (\(point.detail))? Pixel Flight Deck will save the current disk before restoring.")
         }
     }
 }
@@ -366,7 +366,7 @@ struct NetworkPage: View {
                     }.pill(true).disabled(changing)
                 } else if monitorError == nil { ProgressView().controlSize(.small) }
             }
-            Text("Shows connection metadata from the Avo VM. Brief connections may be missed. Monitoring continues until you stop it or the dashboard service restarts.")
+            Text("Shows connection metadata from the Android VM. Brief connections may be missed. Monitoring continues until you stop it or the dashboard service restarts.")
                 .foregroundStyle(model.colors.sub).fixedSize(horizontal: false, vertical: true)
             if let monitorError {
                 HStack {

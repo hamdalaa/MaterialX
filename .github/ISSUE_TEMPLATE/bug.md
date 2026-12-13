@@ -12,6 +12,6 @@ title: ""
 
 ## Environment
 
-Include the interface, macOS version, Avo version, scrcpy version and commit.
+Include the interface, macOS version, Android version, scrcpy version and commit.
 Remove private paths, device identifiers, screenshots of personal apps and pairing codes.
 Use the security policy for sensitive reports.

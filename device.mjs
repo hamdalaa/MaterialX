@@ -11,7 +11,12 @@ export const adbBin=existsSync(runtime+'adb')?runtime+'adb':(process.env.ADB || 
 export const videoServer=existsSync(runtime+'scrcpy-server')?runtime+'scrcpy-server':(process.env.SCRCPY_SERVER_PATH || '/opt/homebrew/share/scrcpy/scrcpy-server');
 const run=async (bin,args,options={})=>(await exec(bin,args,{maxBuffer:24*1024*1024,timeout:20000,...options})).stdout;
 export const ctl=(...args)=>run(app+'/Contents/MacOS/avoctl',args,{timeout:150000});
-export const state=async()=>JSON.parse(await ctl('status'));
+// Only expose guest and rendering details to the dashboard and MCP clients.
+export function deviceStatus({androidVersion,bootedAt,openDisplays,renderer,state}) {
+ const {detail,mode,reason,requested}=renderer??{};
+ return {androidVersion,bootedAt,openDisplays,state,renderer:{detail,mode,reason,requested}};
+}
+export const state=async()=>deviceStatus(JSON.parse(await ctl('status')));
 export const config=async()=>JSON.parse(await ctl('config'));
 export const adb=(...args)=>run(adbBin,['-s',port,...args]);
 export const shell=async(...args)=>(await adb('shell',...args)).trim();
@@ -31,12 +36,12 @@ async function verifyOwner(){
   hint=undefined;
  }
  const pid=(await run('/usr/sbin/lsof',flags)).match(/^p(\d+)$/m)?.[1];
- if(!pid||!(await executable(pid)).trim().endsWith(expected))throw Error("Avo does not own the ADB listener");
+ if(!pid||!(await executable(pid)).trim().endsWith(expected))throw Error("The emulator does not own the ADB listener");
  hint=pid;
 }
 export async function connect(){
  const [c]=await Promise.all([config(),verifyOwner()]);
- if(!c.adbEnabled||c.adbPort!==5867)throw Error("Enable Avo's local ADB support on port 5867");
+ if(!c.adbEnabled||c.adbPort!==5867)throw Error("Enable local ADB support on port 5867");
  const ready=()=>shell('getprop','sys.boot_completed');
  const boot=await ready().catch(async()=>{
   await run(adbBin,['connect',port]);
@@ -61,7 +66,7 @@ export async function start(){
    await sleep(250);
    current=await state().catch(()=>null);
   }
-  if(!current)throw Error('Avo daemon unavailable');
+  if(!current)throw Error('Emulator service unavailable');
  }
  if(current.state==='running'){
   try{await connect();return current}catch{ /* Android may still be starting */ }

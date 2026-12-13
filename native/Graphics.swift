@@ -136,12 +136,12 @@ struct GraphicsPane: View {
                     GraphicsControl(field: item, value: binding(profile + "." + item.id))
                 }
                 if settings.value(profile + ".mode") == "deviceProfile" {
-                    Text("Uses the phone’s display size and density. Avo follows the window if the device profile has no screen.")
+                    Text("Uses the phone’s display size and density. The display follows the window if the device profile has no screen.")
                         .foregroundStyle(model.colors.sub)
                 }
                 Divider()
                 GraphicsControl(field: .hud, value: binding("performanceHUD"))
-                Text("The performance display appears in Avo’s Android windows.").foregroundStyle(model.colors.sub)
+                Text("The performance display appears in Android windows.").foregroundStyle(model.colors.sub)
             }.panel()
             appEditor
             cachePanel

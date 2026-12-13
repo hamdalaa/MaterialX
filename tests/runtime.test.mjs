@@ -7,6 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { catalog, withClient } from '../scripts/catalog.mjs';
+import { deviceStatus } from '../device.mjs';
 import { tones, patterns } from '../web/themes.js';
 
 test('stdio discovery matches the documented tools', () => withClient(async client=>{
@@ -50,4 +51,15 @@ test('dashboard pairing, access control and preference validation', {timeout:200
   assert.equal((await post('/preferences',prefs,auth)).status,200);
   assert.equal((await post('/preferences',{tone:'missing'},auth)).status,400);
   assert.deepEqual(JSON.parse(await readFile(join(support,'desk-ui.json'),'utf8')),prefs);
+});
+
+test('exposes the Android release without publishing host engine versions',()=>{
+  const status=deviceStatus({state:'running',androidVersion:'Android 17',protocolVersion:4,
+    renderer:{mode:'gpu',detail:'Graphics',emulatorVersion:'internal'}});
+  assert.equal(status.androidVersion,'Android 17');
+  assert.equal(status.renderer.mode,'gpu');
+  assert.equal(status.renderer.detail,'Graphics');
+  assert(!Object.hasOwn(status,'protocolVersion'));
+  assert(!Object.hasOwn(status.renderer,'emulatorVersion'));
+  assert.equal(deviceStatus({state:'stopped'}).state,'stopped');
 });

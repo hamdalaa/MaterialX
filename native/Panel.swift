@@ -19,7 +19,7 @@ struct QuickPanel:View {
                 HStack{
                     Button("Start"){next{m.run{_=try await m.call("start")}}}.pill(true)
                     ForEach(["Restart","Stop"],id:\.self){title in
-                        Button(title){next{m.confirmation=ActionRequest(title:title+" Android?",message:"Avo will save a checkpoint first."){try await m.command(title.lowercased())}}}.pill()
+                        Button(title){next{m.confirmation=ActionRequest(title:title+" Android?",message:"Pixel Flight Deck will save a checkpoint first."){try await m.command(title.lowercased())}}}.pill()
                     }
                 }
             case "@rotation":

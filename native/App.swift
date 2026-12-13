@@ -54,9 +54,9 @@ import CoreText
                     w.level = w.level == .floating ? .normal:.floating
                 }
                 Button("System status…"){model.tool("@status")}
-                Button("Avo settings…"){model.tool("@settings")}
+                Button("Device settings…"){model.tool("@settings")}
                 Button("Android app windows…"){model.tool("@windows")}
-                Button("Open Avo Library"){NSWorkspace.shared.open(AvoCLI.app)}
+                Button("Open Android library"){NSWorkspace.shared.open(AvoCLI.app)}
                 Button("Install Android package…"){model.importPackage()}
                 Divider()
                 Button("Quick search"){model.tool("@search")}.keyboardShortcut("k")
@@ -224,9 +224,9 @@ struct DashboardView:View {
                 if m.page == .device {
                     HStack(spacing:8){
                         Button{NSPasteboard.general.clearContents();NSPasteboard.general.setString(m.machine["id"] as? String ?? "",forType:.string);m.toast("Device ID copied")}label:{
-                            HStack{Text(m.machine["name"] as? String ?? "Avo");Image(systemName:"doc.on.doc")}
+                            HStack{Text(m.machine["name"] as? String ?? "Android");Image(systemName:"doc.on.doc")}
                         }.buttonStyle(.plain).help("Copy device ID")
-                        let detail=(m.status["renderer"] as? ObjectMap)?["detail"] as? String ?? "Avo"
+                        let detail=(m.status["renderer"] as? ObjectMap)?["detail"] as? String ?? "Android"
                         let ram=(m.machine["ram"] as? Int ?? 0)/1024
                         Text("·  \(detail)  ·  \(m.machine["cores"] as? Int ?? 0) vCPU  ·  \(ram) GB").lineLimit(1)
                     }.foregroundStyle(c.sub)

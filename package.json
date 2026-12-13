@@ -1,7 +1,7 @@
 {
   "name": "pixel-flight-deck",
   "version": "1.0.0",
-  "description": "Native macOS controls, a local dashboard and an MCP server for the Avo Android emulator on Apple silicon",
+  "description": "Control Android from a native SwiftUI app, a local web dashboard and an MCP server on Apple silicon",
   "repository": "github:hamdalaa/pixel-flight-deck",
   "license": "MIT",
   "private": true,
@@ -15,7 +15,6 @@
     "build": "bash native/build.sh 'build/Pixel Flight Deck.app'",
     "setup": "python3 -B install-dashboard.py",
     "tools": "node scripts/catalog.mjs --write",
-    "demo": "node scripts/demo.mjs",
     "mcp:config": "node scripts/mcp-config.mjs",
     "test:preview": "node tests/preview.mjs",
     "check:docs": "node scripts/check-docs.mjs"

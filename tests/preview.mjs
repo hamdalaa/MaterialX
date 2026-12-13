@@ -1,75 +1,63 @@
-// Optional end-to-end preview check. Uses only the isolated sample dashboard.
+// Opt-in capture from a running Android home screen. Keep all output local for review.
 import { chromium } from 'playwright-core';
 import { once } from 'node:events';
+import { fork } from 'node:child_process';
+import { join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
-import { demoServer } from '../scripts/demo.mjs';
-import { withClient } from '../scripts/catalog.mjs';
+import { mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
+import { connect, displays, videoServer, adbBin } from '../device.mjs';
+import { captureGallery } from './gallery.mjs';
 
-const {tools}=await withClient(client=>client.listTools());
-const browser=await chromium.launch({
-  executablePath:process.env.HELIUM_PATH||'/Applications/Helium.app/Contents/MacOS/Helium',
-  headless:true
-});
-const server=demoServer(tools);
+await connect();
+const [view]=await displays();
+assert(view?.display===0 && /launcher/i.test(view.package),'Show a clean Android home screen first.');
+const home=await mkdtemp(join(tmpdir(),'flight-gallery-'));
+let child,browser;
 try {
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  await mkdir('reports',{recursive:true});
-  const origin='http://127.0.0.1:'+server.address().port;
+  await mkdir(join(home,'Applications'));
+  await symlink(join(homedir(),'Applications/Avo.app'),join(home,'Applications/Avo.app'));
+  child=fork('dashboard.mjs',[],{env:{...process.env,HOME:home,SCRCPY_SERVER_PATH:videoServer,ADB:adbBin}});
+  const [port]=await once(child,'message',{signal:AbortSignal.timeout(20000)});
+  const origin='http://127.0.0.1:'+port;
+  const key=await readFile(join(home,'Library/Application Support/Avo Control/dashboard.key'),'utf8');
+  browser=await chromium.launch({
+    executablePath:process.env.HELIUM_PATH||'/Applications/Helium.app/Contents/MacOS/Helium',
+    headless:true
+  });
   const page=await browser.newPage({viewport:{width:1440,height:1010}});
   page.setDefaultTimeout(20000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',r=>{
-    if(r.method()!=='GET'||new URL(r.url()).origin!==origin)errors.push(r.url());
+  await page.route('**/*',route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.origin!==origin)return route.abort();
+    // Quick search requests icons before the search field has been filled.
+    if(url.pathname==='/icon')return route.abort();
+    if(req.method()==='GET'||['/machine','/tools','/live','/frame','/preferences'].includes(url.pathname))return route.continue();
+    if(url.pathname==='/call'){
+      const {name,args}=req.postDataJSON();
+      if(name==='avo_display_info'||(name==='avo_network'&&args.action==='recent'))return route.continue();
+    }
+    errors.push(url.pathname);
+    return route.abort();
   });
-  const snap=async name=>{
-    await page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'));
-    await page.screenshot({path:'reports/'+name+'.png',fullPage:true});
-  };
-  const ready=()=>page.waitForFunction(()=>document.querySelector('#screen')?.naturalWidth===360);
-  await page.goto(origin);
-  await ready();
+  await page.addInitScript(token=>{
+    localStorage.avoKey=token;
+    localStorage.sidebar='hardware';
+  },key);
+  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('.stage');
   await page.evaluate(()=>document.fonts.ready);
-  await snap('light');
-  await page.click('#theme');
-  await snap('dark');
-  await page.click('[data-do="launch:demo.clock"]');
-  await page.waitForSelector('[data-do="launch:demo.clock"]:has-text("Show")');
-  await page.click('[data-do="home"]');
-  await page.waitForSelector('[data-do="launch:demo.clock"]:has-text("Open")');
-  await page.click('[data-do="rotate"]');
-  await page.click('[data-do="angle:90"]');
-  await page.waitForFunction(()=>document.querySelector('#screen').naturalWidth===780);
-  await page.click('[data-do="save"]');
-  await page.fill('input[name=name]','Example');
-  await page.click('dialog button.primary');
-  await page.click('a[href="#recovery"]');
-  await page.waitForSelector('text=Example');
-  await page.click('a[href="#tools"]');
-  await page.fill('#search','avo_status');
-  await page.click('[data-do="tool:status"]');
-  await page.click('dialog button.primary');
-  await page.waitForSelector('#response:has-text("running")');
-  await page.click('#close');
-  await page.fill('#search','');
-  await page.selectOption('#category','Performance');
-  await page.waitForSelector('#notice:empty',{state:'attached'});
-  await page.locator('#search').blur();
-  await snap('tools');
-  await page.click('a[href="#network"]');
-  await page.waitForSelector('text=No connection events');
-  await page.click('a[href="#apps"]');
-  await page.waitForSelector('text=Installed apps');
-  await page.click('a[href="#device"]');
-  await page.reload();
-  await ready();
-  await page.setViewportSize({width:390,height:844});
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await captureGallery(page);
   assert.deepEqual(errors,[]);
-  console.log('Preview interactions passed');
+  console.log('Captured the running dashboard. Review all images for personal content before sharing.');
 } finally {
-  await browser.close();
-  server.close();
+  await browser?.close();
+  if(child && child.exitCode===null && !child.signalCode){
+    const closed=once(child,'exit');
+    child.kill();
+    await closed;
+  }
+  await rm(home,{recursive:true,force:true});
 }

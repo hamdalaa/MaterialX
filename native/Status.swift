@@ -36,13 +36,13 @@ struct SystemOverview:View{
                     Text("\(m.views.count) displays  ·  \(m.apps.count) apps  ·  \(m.tools.count) tools")
                 }.panel(17)
             }
-            Text("Last 7 days in Avo windows").font(.google(15,.medium)).foregroundStyle(c.sub)
+            Text("Last 7 days in Android windows").font(.google(15,.medium)).foregroundStyle(c.sub)
             ScrollView{
                 VStack(spacing:12){
                     ForEach(m.apps.filter{selection.isEmpty || $0[0]==selection},id:\.self){row in card(row)}
                 }
             }.scrollIndicators(.never)
-            Text("Avo records foreground time for its Mac windows. Average FPS appears after one minute of counted activity.").foregroundStyle(c.sub).font(.google(12))
+            Text("The emulator records foreground time for its Mac windows. Average FPS appears after one minute of counted activity.").foregroundStyle(c.sub).font(.google(12))
         }.padding(24).frame(width:615,height:selection.isEmpty ? 580:380).onAppear{load()}
     }
     func card(_ row:[String])->some View{

@@ -5,7 +5,7 @@ const run=promisify(execFile);
 export async function endpoints(){
  const {stdout}=await run('/bin/ps',['-axo','pid=,comm=']);
  const vm=stdout.trim().split('\n').find(l=>l.trim().endsWith(app+'/Contents/MacOS/avo-vmm'));
- if(!vm)throw Error('Avo VM is stopped');
+ if(!vm)throw Error('Android VM is stopped');
  const pid=vm.trim().split(/\s/)[0];
  const out=await run('/usr/sbin/lsof',['-nP','-a','-p',pid,'-i','-FPn'],{timeout:3000}).catch(e=>{if(e.code===1&&!e.stderr)return {stdout:''};throw e});
  let kind='';

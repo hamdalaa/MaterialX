@@ -23,7 +23,7 @@ Regenerate this file with `npm run tools` after changing the server.
 | `avo_app_memory` | `package` | App RAM breakdown. Requires a running app. |
 | `avo_app_process` | `package` | Find running main process IDs for an app. |
 | `avo_app_settings` | `display`?, `package` | Open Android app details for an installed package. |
-| `avo_apps` | — | List launchable packages installed in Avo. |
+| `avo_apps` | — | List launchable packages installed on Android. |
 | `avo_assert_foreground` | `package` | Check which display has the expected app in front. |
 | `avo_assert_frames` | `package`, `minFrames`, `maxJankPercent` | Check cumulative app jank against a budget. Requires enough frames. |
 | `avo_assert_root` | `magisk`, `debugShellRoot` | Compare expected Magisk and debug shell root states independently. |
@@ -31,7 +31,7 @@ Regenerate this file with `npm run tools` after changing the server.
 | `avo_battery` | — | Virtual battery level, state and charging. |
 | `avo_brightness` | — | Read guest brightness and auto mode. |
 | `avo_build` | — | Android release, API, patch date, model and supported ABIs. |
-| `avo_checkpoint` | `name` | Create an Avo recovery checkpoint. Briefly pauses Android. |
+| `avo_checkpoint` | `name` | Create a recovery checkpoint. Briefly pauses Android. |
 | `avo_checkpoints` | — | List Android restore points. |
 | `avo_cpu` | — | Guest CPU usage by process, top entries. |
 | `avo_disabled_apps` | — | List disabled packages. |
@@ -45,7 +45,7 @@ Regenerate this file with `npm run tools` after changing the server.
 | `avo_gpu_cache` | — | GPU shader cache size in bytes. |
 | `avo_graphics` | — | Graphics profiles and overrides. |
 | `avo_hardware` | — | Virtual hardware and renderer configuration. |
-| `avo_identity` | — | Stable Avo storage ID and name shared with the local recovery controls. |
+| `avo_identity` | — | Stable virtual device storage ID and name shared with the local recovery controls. |
 | `avo_inherit_graphics` | `package`, `field` | Return one app graphics field to its profile default. |
 | `avo_input_devices` | — | Guest input device names. |
 | `avo_key` | `display`?, `key` | Use an Android navigation key. |
@@ -59,7 +59,7 @@ Regenerate this file with `npm run tools` after changing the server.
 | `avo_media_control` | `command` | Send a playback command to the active guest media session. |
 | `avo_media_volume` | — | Read guest music volume and range. |
 | `avo_memory` | — | Guest RAM and swap totals in kB. |
-| `avo_network` | `action` | Opt in to Avo socket metadata sampling. No payloads. Last 100 events per session. |
+| `avo_network` | `action` | Opt in to VM socket metadata sampling. No payloads. Last 100 events per session. |
 | `avo_network_config` | — | Current virtual network conditions. |
 | `avo_open_settings` | `display`?, `page` | Open a specific Android settings page. |
 | `avo_power_policy` | — | VM idle and memory policy. |
@@ -72,19 +72,19 @@ Regenerate this file with `npm run tools` after changing the server.
 | `avo_scroll` | `display`?, `direction`, `ms`? | Scroll toward more content in the named direction. |
 | `avo_set_animations` | `scale` | Set all three Android animation multipliers. |
 | `avo_set_app_graphics` | `package`, `change` | Override one graphics field for an app. May resize its window. |
-| `avo_set_balloon` | `value` | Allow Avo to reclaim guest memory when idle. |
+| `avo_set_balloon` | `value` | Allow the emulator to reclaim guest memory when idle. |
 | `avo_set_cellular` | `value` | Toggle virtual cellular service. |
 | `avo_set_font_scale` | `scale` | Set Android text size. Apps may redraw. |
-| `avo_set_fps` | `value` | Set Avo frame cap in Hz. |
+| `avo_set_fps` | `value` | Set the frame cap in Hz. |
 | `avo_set_network_speed` | `value` | Simulate a network speed. Use full to remove throttling. |
 | `avo_set_radio` | `value` | Set the simulated cellular network type. |
 | `avo_set_signal` | `value` | Set simulated cellular signal bars. |
 | `avo_set_theme` | `mode` | Change Android night mode. Apps may redraw. |
 | `avo_set_wifi` | `value` | Connect or disconnect guest Wi-Fi. May interrupt transfers. |
 | `avo_sharing` | — | Mac integrations enabled for Android. |
-| `avo_start` | — | Start Avo and wait for Android. |
-| `avo_status` | — | Avo state and guest configuration. |
-| `avo_storage` | — | Avo disk usage and checkpoint count. |
+| `avo_start` | — | Start the emulator and wait for Android. |
+| `avo_status` | — | Android state and guest configuration. |
+| `avo_storage` | — | Virtual disk usage and checkpoint count. |
 | `avo_swipe` | `display`?, `x`, `y`, `toX`, `toY`, `ms` | Swipe on the Android display in pixels. |
 | `avo_system_panel` | `panel` | Open notifications or quick settings, or dismiss the panel. |
 | `avo_tap` | `display`?, `x`, `y` | Tap a pixel on the Android display. |
