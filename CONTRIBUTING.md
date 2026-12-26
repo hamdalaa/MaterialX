@@ -8,6 +8,8 @@ For a bug, include the smallest reproducible steps and the affected interface. R
 4. On a supported Mac, run `npm run build` for Swift or asset changes. Run `bash tests/staging.sh` with the runtime dependencies installed to check setup in a temporary home with a stubbed login manager.
 5. Stage new docs and assets. Run `npm run check:docs` to verify relative Markdown links, local images and the tool count. Run `npm audit` and `git diff --check`. Describe what you tested and what remains unverified.
 
+Repeated native builds reuse wallpaper and icon PNGs in the same output directory after checking their contents, SVG source, width and renderer version. Remove `reports/native-raster.json` to force a full rasterization. The manifest stays outside the signed app.
+
 ## Code map
 
 | Area | Start here |
