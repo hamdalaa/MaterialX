@@ -1,7 +1,9 @@
 # Generate native palette and scalable artwork from the web dashboard's local assets.
 import re, json, colorsys, subprocess, sys
 from pathlib import Path
+from raster import Rasterizer
 dst=Path(sys.argv[1])
+raster=Rasterizer(dst,Path('reports/native-raster.json'))
 css=Path('web/style.css').read_text()
 catalog=json.loads(subprocess.check_output([
     'node','--input-type=module','-e',
@@ -33,7 +35,7 @@ for tone,h,h2 in re.findall(r'data-tone=(\w+)\]\{--h:(\d+);--h2:(\d+)',css):
             # Previews keep the picker from decoding seven full-sized wallpapers on every click.
             for prefix,width in [('preview-',360),('',2000)]:
                 output=dst/(prefix+stem+'.png')
-                subprocess.run(['rsvg-convert','-w',str(width),'-o',str(output)],input=art.encode(),check=True)
+                raster.render(output,width,art)
 assert set(palettes)=={tone+mode for tone in catalog['tones'] for mode in ['0','1']}
 (dst/'colors.json').write_text(json.dumps(palettes))
 logo=Path('web/mark.svg').read_text()
@@ -44,5 +46,6 @@ icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width=
 for dim in [16,32,128,256,512]:
     for scale in [1,2]:
         file=icons/('icon_%dx%d%s.png'%(dim,dim,'@2x' if scale==2 else ''))
-        subprocess.run(['rsvg-convert','-w',str(dim*scale),'-o',str(file)],input=icon.encode(),check=True)
+        raster.render(file,dim*scale,icon)
 subprocess.run(['iconutil','-c','icns',str(icons)],check=True)
+raster.save()
