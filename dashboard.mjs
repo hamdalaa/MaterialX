@@ -1,3 +1,4 @@
+import {createSampler} from './machine-stats.mjs';
 import {tones,patterns} from './web/themes.js';
 import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
@@ -37,20 +38,10 @@ const files={'/themes.js':['web/themes.js','text/javascript'],'/':['web/index.ht
 for(const name of ['google-sans-flex.woff2','material-symbols-rounded.woff2','symbols.json']){
  files['/assets/'+name]=['web/assets/'+name,name.endsWith('.woff2')?'font/woff2':'application/json'];
 }
-const stats=[];
-let sampling=false;
-async function sample(){
- if(sampling)return;
- sampling=true;
- try{
-  const {stdout}=await exec('/bin/ps',['-axo','%cpu=,rss=,comm='],{timeout:2500,maxBuffer:4*1024*1024});
-  const line=stdout.split('\n').find(s=>s.endsWith('/Avo.app/Contents/MacOS/avo-vmm'));
-  if(!line){stats.length=0;return}
-  const [cpu,rss]=line.trim().split(/\s+/).map(Number);
-  stats.push([cpu,rss/1024]);if(stats.length>31)stats.shift();
- }catch{}finally{sampling=false}
-}
-await sample();setInterval(sample,3500).unref();
+const sample=createSampler(async()=>{
+ const {stdout}=await exec('/bin/ps',['-axo','%cpu=,rss=,comm='],{timeout:2500,maxBuffer:4*1024*1024});
+ return stdout;
+});
 let job='';
 const frames=new Map();
 const log=[];
@@ -82,7 +73,7 @@ function updatePreferences(patch){
  return run;
 }
 async function machine(){
- const [s,c,storage,apps,checkpoints]=await Promise.all([state(),config(),ctl('storage'),ctl('apps'),ctl('checkpoints')]);
+ const [s,c,storage,apps,checkpoints,stats]=await Promise.all([state(),config(),ctl('storage'),ctl('apps'),ctl('checkpoints'),sample()]);
  const [cpu,mem]=stats.at(-1)||[null,null],rss=mem==null?null:mem*1024;
  const id=JSON.parse(storage).data.id.toLowerCase();
  const list=apps.trim().split('\n').map(l=>l.split('\t')).filter(([p])=>isPackage(p));

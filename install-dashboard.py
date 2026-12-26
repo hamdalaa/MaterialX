@@ -24,7 +24,7 @@ target.parent.mkdir(parents=True,exist_ok=True)
 stage(state/'runtime',node,adb,server)
 subprocess.run([sys.executable,'-B',root/'install-recovery.py'],check=True)
 deployment.mkdir(mode=0o700,exist_ok=True)
-for name in ['dashboard.mjs','preview.mjs','live.mjs','server.mjs','device.mjs','lab.mjs','root.mjs','tools.mjs','network.mjs','inspect-apk.py','package.json','package-lock.json']:
+for name in ['dashboard.mjs','machine-stats.mjs','preview.mjs','live.mjs','server.mjs','device.mjs','lab.mjs','root.mjs','tools.mjs','network.mjs','inspect-apk.py','package.json','package-lock.json']:
     shutil.copyfile(root/name,deployment/name)
 shutil.copytree(root/'web',deployment/'web',dirs_exist_ok=True)
 subprocess.run(['npm','ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],cwd=deployment,check=True)
