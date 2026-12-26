@@ -33,6 +33,7 @@ const {tools}=await mcp.listTools();
 const allowed=new Set(tools.map(t=>t.name));
 const isPackage=s=>typeof s==='string'&&/^[a-zA-Z0-9_.]{1,220}$/.test(s);
 const files={'/themes.js':['web/themes.js','text/javascript'],'/':['web/index.html','text/html'],'/app.js':['web/app.js','text/javascript'],'/style.css':['web/style.css','text/css'],'/mark.svg':['web/mark.svg','image/svg+xml']};
+files['/video-packets.js']=['web/video-packets.js','text/javascript'];
 // Only bundled font files and the icon map are served from the asset directory.
 for(const name of ['google-sans-flex.woff2','material-symbols-rounded.woff2','symbols.json']){
  files['/assets/'+name]=['web/assets/'+name,name.endsWith('.woff2')?'font/woff2':'application/json'];
