@@ -1,4 +1,5 @@
 import {tones,patterns,motifs} from './themes.js';
+import {packetReader} from './video-packets.js';
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons=await (await fetch('/assets/symbols.json')).json();
@@ -183,18 +184,7 @@ async function playVideo(job,ctrl){
  try{
   const response=await fetch('/live',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({display:job.display,sharp:localStorage.previewMode!=='compact'}),signal:ctrl.signal});
   if(!response.ok)throw Error('Video unavailable');
-  let tail=new Uint8Array();
-  for await(const data of response.body){
-   const buffer=tail.length?new Uint8Array(tail.length+data.length):data;
-   if(tail.length){buffer.set(tail);buffer.set(data,tail.length)}
-   const view=new DataView(buffer.buffer,buffer.byteOffset,buffer.byteLength);
-   let i=0;
-   while(i+12<=buffer.length){
-    const n=view.getUint32(i+8);
-    if(!n||n>16*1024*1024)throw Error('Invalid video packet');
-    if(i+12+n>buffer.length)break;
-    const flags=buffer[i],timestamp=Number(view.getBigUint64(i)&0x3fffffffffffffffn);
-    let payload=buffer.subarray(i+12,i+12+n);i+=12+n;
+  const push=packetReader((flags,timestamp,payload)=>{
     if(flags&128){
      config=payload.slice();
      const index=config[2]===1?3:4;
@@ -203,18 +193,17 @@ async function playVideo(job,ctrl){
      decoder?.close();
      decoder=new VideoDecoder({output,error:job.abort});
      decoder.configure({codec,optimizeForLatency:true});
-     continue
+     return
     }
     if(!decoder)throw Error('Missing codec');
     if(config){
-     const merged=new Uint8Array(config.length+n);
+     const merged=new Uint8Array(config.length+payload.length);
      merged.set(config);merged.set(payload,config.length);payload=merged;config=null;
     }
     if(decoder.decodeQueueSize>45)throw Error('Video behind');
     decoder.decode(new EncodedVideoChunk({type:flags&64?'key':'delta',timestamp,data:payload}));
-   }
-   tail=buffer.slice(i);
-  }
+  });
+  for await(const data of response.body)push(data);
   throw Error('Video ended');
  }finally{
   clearTimeout(timer);cancelAnimationFrame(draw);next?.close();

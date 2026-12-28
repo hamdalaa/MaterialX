@@ -39,6 +39,10 @@ test('dashboard pairing, access control and preference validation', {timeout:200
   assert.match(html,/<title>MaterialX · Android dashboard<\/title>/);
   assert.match(html,/<span>MaterialX<\/span>/);
   assert.match(html,/Connecting to MaterialX/);
+  const packets=await fetch(origin+'/video-packets.js');
+  assert.equal(packets.status,200);
+  assert.equal(packets.headers.get('content-type'),'text/javascript');
+  assert.equal(await packets.text(),await readFile('web/video-packets.js','utf8'));
   assert.equal((await fetch(origin+'/server.mjs')).status,404);
   assert.equal((await post('/tools')).status,401);
   assert.equal((await post('/tools',{}, {origin:'https://example.org'})).status,403);
