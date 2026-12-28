@@ -28,6 +28,7 @@ test -x "$HOME/Applications/MaterialX Controls/Dashboard.command"
 test ! -f "$HOME/Library/LaunchAgents/local.avo.recovery.plist"
 test -d "$state/dashboard/lab"
 test -f "$state/dashboard/web/themes.js"
+test -f "$state/dashboard/machine-stats.mjs"
 test -d "$state/dashboard/node_modules/@modelcontextprotocol/sdk"
 if python3 -B install-dashboard.py; then
     echo 'An existing installation was unexpectedly replaced.' >&2
